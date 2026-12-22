@@ -25,23 +25,23 @@ function makeBisectState(): GitRepoState {
 describe('CommitGraph', () => {
   it('renders an SVG DAG with commit nodes, branch pills, HEAD indicator, and Bezier edges', () => {
     const state = createInitialRepo('clean');
-    const { container } = render(<CommitGraph state={state} title="Repository Graph" />);
+    render(<CommitGraph state={state} title="Repository Graph" />);
 
     expect(screen.getByText('Repository Graph')).toBeInTheDocument();
-    const svg = container.querySelector('svg');
+    const svg = screen.getByRole('img', { name: /repository graph commit graph/i });
     expect(svg).toBeInTheDocument();
 
     // Clean preset has 3 commits, 2 edges, main, origin/main, HEAD
-    const commitButtons = container.querySelectorAll('g[role="button"]');
+    const commitButtons = svg.querySelectorAll('g[role="button"]');
     expect(commitButtons.length).toBe(3);
 
-    const paths = svg?.querySelectorAll('path[data-edge]') ?? [];
+    const paths = svg.querySelectorAll('path[data-edge]');
     expect(paths.length).toBe(2);
     expect(paths[0]?.getAttribute('d')).toContain('C'); // cubic Bezier
 
-    expect(screen.getByText('main')).toBeInTheDocument();
-    expect(screen.getByText('origin/main')).toBeInTheDocument();
-    expect(screen.getByText('HEAD')).toBeInTheDocument();
+    expect(within(svg).getByText('main')).toBeInTheDocument();
+    expect(within(svg).getByText('origin/main')).toBeInTheDocument();
+    expect(within(svg).getByText('HEAD')).toBeInTheDocument();
   });
 
   it('renders tag ribbons and remote-only dashed commits/edges', () => {

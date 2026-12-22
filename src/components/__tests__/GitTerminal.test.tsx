@@ -120,6 +120,7 @@ describe('GitTerminal', () => {
     state = executeGitCommand(state, 'touch wip.ts').state;
     state = executeGitCommand(state, 'git add wip.ts').state;
     state = executeGitCommand(state, 'git stash push -m "Save wip"').state;
+    state = executeGitCommand(state, 'git branch hotfix').state;
     state = executeGitCommand(state, 'git worktree add ../hotfix hotfix').state;
 
     render(<GitTerminal state={state} onCommand={vi.fn()} outputLines={[]} />);
