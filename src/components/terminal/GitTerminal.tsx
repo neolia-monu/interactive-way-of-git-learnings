@@ -117,12 +117,12 @@ export function GitTerminal({
   return (
     <div
       className={cx(
-        'flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-terminal font-mono text-[#E4E4E7] shadow-[0_1px_3px_rgba(24,24,27,0.12)]',
+        'flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-terminal font-mono text-zinc-200 shadow-[0_1px_3px_rgba(0,0,0,0.2)] dark:border-line',
         className,
       )}
     >
       {/* Header tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 bg-[#16171A] px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-black/25 px-3 py-2">
         <div role="tablist" aria-label="Terminal panels" className="flex items-center gap-1">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -161,7 +161,7 @@ export function GitTerminal({
 
       {/* Inline visual event banner */}
       {lastEvent ? (
-        <div className="flex items-center gap-2 border-b border-zinc-800/80 bg-[#22242A] px-3 py-1.5 text-[11px]">
+        <div className="flex items-center gap-2 border-b border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px]">
           <span
             className={cx(
               'rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide',
@@ -236,7 +236,7 @@ export function GitTerminal({
                     line.type === 'command' && 'font-semibold text-emerald-300',
                     line.type === 'error' && 'text-orange-300',
                     line.type === 'info' && 'text-blue-300',
-                    line.type === 'output' && 'text-[#E4E4E7]',
+                    line.type === 'output' && 'text-zinc-200',
                   )}
                 >
                   {line.type === 'command' ? <span className="mr-1.5 text-zinc-500">$</span> : null}
@@ -247,7 +247,7 @@ export function GitTerminal({
           </div>
 
           {suggestions && suggestions.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-1.5 border-t border-zinc-800/80 px-3 py-2">
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-white/10 px-3 py-2">
               {suggestions.map((cmd) => (
                 <button
                   key={cmd}
@@ -261,7 +261,7 @@ export function GitTerminal({
             </div>
           ) : null}
 
-          <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-zinc-800 bg-[#16171A] px-3 py-2">
+          <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-white/10 bg-black/25 px-3 py-2">
             <span className="shrink-0 text-xs text-emerald-400">
               {promptBranch} <span className="text-zinc-500">$</span>
             </span>
@@ -275,7 +275,7 @@ export function GitTerminal({
               onKeyDown={handleKeyDown}
               placeholder={placeholder}
               aria-label="Git command input"
-              className="min-w-0 flex-1 bg-transparent text-xs text-[#E4E4E7] placeholder:text-zinc-500 focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
             />
           </form>
         </>

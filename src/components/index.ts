@@ -1,6 +1,9 @@
 export { Badge, Button, Card, Callout, SectionHeader, cx } from './ui/Primitives';
 export type { BadgeProps, ButtonProps, CalloutProps, CardProps, SectionHeaderProps, Tone } from './ui/Primitives';
 
+export { ThemeToggle } from './ui/ThemeToggle';
+export type { ThemeToggleProps } from './ui/ThemeToggle';
+
 export { CommitGraph } from './git-graph/CommitGraph';
 export type { CommitGraphProps } from './git-graph/CommitGraph';
 

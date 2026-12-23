@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-canvas: #faf9f6;
   --color-stone: #f3f1ec;
@@ -28,9 +30,34 @@
 
 @layer base {
   html {
+    color-scheme: light;
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --color-canvas: #111214;
+    --color-stone: #181a1e;
+    --color-surface: #1e2026;
+    --color-ink: #eceef2;
+    --color-slate: #a6acb8;
+    --color-muted: #7c8392;
+    --color-line: #2d313a;
+
+    --color-git-main: #52b788;
+    --color-git-main-soft: #13261e;
+    --color-git-cobalt: #60a5fa;
+    --color-git-cobalt-soft: #142238;
+    --color-git-ochre: #e9a84c;
+    --color-git-ochre-soft: #2b2113;
+    --color-git-plum: #a78bfa;
+    --color-git-plum-soft: #221b36;
+    --color-git-danger: #ea7b58;
+    --color-git-danger-soft: #2d1915;
+
+    --color-terminal: #0c0d10;
   }
 
   body {

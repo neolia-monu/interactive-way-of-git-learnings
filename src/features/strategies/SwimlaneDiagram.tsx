@@ -7,6 +7,7 @@ import type {
   SwimlaneEdge,
   SwimlaneTag,
 } from '../../data/strategies';
+import { toThemeColor } from '../../lib/theme';
 
 export interface SwimlaneDiagramProps {
   strategy: StrategyDefinition;
@@ -45,19 +46,19 @@ function buildEdgePath(
 function getTagStyle(kind: SwimlaneTag['kind']): { bg: string; border: string; text: string } {
   switch (kind) {
     case 'patch':
-      return { bg: '#FEF2F2', border: '#C2410C', text: '#C2410C' };
+      return { bg: 'var(--color-git-danger-soft)', border: 'var(--color-git-danger)', text: 'var(--color-git-danger)' };
     case 'flag':
-      return { bg: '#EFF6FF', border: '#2563EB', text: '#1D4ED8' };
+      return { bg: 'var(--color-git-cobalt-soft)', border: 'var(--color-git-cobalt)', text: 'var(--color-git-cobalt)' };
     case 'release':
     default:
-      return { bg: '#F5F3FF', border: '#7C3AED', text: '#6D28D9' };
+      return { bg: 'var(--color-git-plum-soft)', border: 'var(--color-git-plum)', text: 'var(--color-git-plum)' };
   }
 }
 
 function getCommitStroke(commit: SwimlaneCommit, lane: BranchLane): string {
-  if (commit.kind === 'hotfix') return '#C2410C';
-  if (commit.kind === 'cherry-pick') return '#C2410C';
-  return lane.color;
+  if (commit.kind === 'hotfix') return 'var(--color-git-danger)';
+  if (commit.kind === 'cherry-pick') return 'var(--color-git-danger)';
+  return toThemeColor(lane.color);
 }
 
 export function SwimlaneDiagram({ strategy, state, compact = false }: SwimlaneDiagramProps) {
@@ -98,33 +99,33 @@ export function SwimlaneDiagram({ strategy, state, compact = false }: SwimlaneDi
   const markerId = `cherry-arrow-${strategy.id}-${compact ? 'c' : 'f'}`;
   const isActionHotfix = state.lastEvent.action === 'hotfix';
   const badgeColor = isActionHotfix
-    ? 'bg-[#FEF2F2] text-[#C2410C] border-[#C2410C]/25'
+    ? 'bg-git-danger-soft text-git-danger border-git-danger/25'
     : state.lastEvent.action === 'cut_release'
-      ? 'bg-[#F5F3FF] text-[#7C3AED] border-[#7C3AED]/25'
+      ? 'bg-git-plum-soft text-git-plum border-git-plum/25'
       : state.lastEvent.action === 'ship_feature'
-        ? 'bg-[#EFF6FF] text-[#2563EB] border-[#2563EB]/25'
-        : 'bg-[#F3F1EC] text-[#52525B] border-[#E4E4E7]';
+        ? 'bg-git-cobalt-soft text-git-cobalt border-git-cobalt/25'
+        : 'bg-stone text-slate border-line';
 
   return (
-    <div className="rounded-xl border border-[#E4E4E7] bg-white overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E4E7] bg-[#FAF9F6] px-4 py-2.5">
+    <div className="overflow-hidden rounded-xl border border-line bg-surface">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-canvas px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#2D6A4F]" aria-hidden="true" />
-          <span className="text-sm font-semibold text-[#18181B]">{strategy.name}</span>
+          <span className="h-2.5 w-2.5 rounded-full bg-git-main" aria-hidden="true" />
+          <span className="text-sm font-semibold text-ink">{strategy.name}</span>
           {state.activeReleaseLabel && (
-            <span className="rounded-full border border-[#7C3AED]/25 bg-[#F5F3FF] px-2 py-0.5 font-mono text-[11px] font-medium text-[#7C3AED]">
+            <span className="rounded-full border border-git-plum/25 bg-git-plum-soft px-2 py-0.5 font-mono text-[11px] font-medium text-git-plum">
               {state.activeReleaseLabel}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-3 text-[11px] text-[#71717A]">
+        <div className="flex items-center gap-3 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-4 bg-[#2D6A4F]" aria-hidden="true" />
+            <span className="inline-block h-0.5 w-4 bg-git-main" aria-hidden="true" />
             commit / merge
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="inline-block h-0 w-4 border-t-2 border-dashed border-[#C2410C]"
+              className="inline-block h-0 w-4 border-t-2 border-dashed border-git-danger"
               aria-hidden="true"
             />
             cherry-pick
@@ -132,7 +133,7 @@ export function SwimlaneDiagram({ strategy, state, compact = false }: SwimlaneDi
         </div>
       </div>
 
-      <div className="overflow-x-auto bg-white">
+      <div className="overflow-x-auto bg-surface">
         <svg
           role="img"
           aria-label={`${strategy.name} swimlane diagram`}
@@ -151,7 +152,7 @@ export function SwimlaneDiagram({ strategy, state, compact = false }: SwimlaneDi
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#C2410C" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-git-danger)" />
             </marker>
           </defs>
 
@@ -159,6 +160,8 @@ export function SwimlaneDiagram({ strategy, state, compact = false }: SwimlaneDi
           {strategy.lanes.map((lane, idx) => {
             const bandY = TOP_PADDING + idx * laneSpacing;
             const centerY = bandY + laneSpacing / 2;
+            const laneColor = toThemeColor(lane.color);
+            const laneSoftColor = toThemeColor(lane.softColor);
             return (
               <g key={lane.id}>
                 <rect
@@ -166,14 +169,14 @@ export function SwimlaneDiagram({ strategy, state, compact = false }: SwimlaneDi
                   y={bandY}
                   width={svgWidth}
                   height={laneSpacing}
-                  fill={idx % 2 === 0 ? '#FFFFFF' : '#FAF9F6'}
+                  fill={idx % 2 === 0 ? 'var(--color-surface)' : 'var(--color-canvas)'}
                 />
                 <line
                   x1={leftWidth}
                   y1={centerY}
                   x2={svgWidth - 16}
                   y2={centerY}
-                  stroke="#E4E4E7"
+                  stroke="var(--color-line)"
                   strokeWidth={1}
                 />
                 <rect
@@ -182,16 +185,16 @@ export function SwimlaneDiagram({ strategy, state, compact = false }: SwimlaneDi
                   width={leftWidth - 20}
                   height={24}
                   rx={6}
-                  fill={lane.softColor}
-                  stroke={lane.color}
-                  strokeOpacity={0.3}
+                  fill={laneSoftColor}
+                  stroke={laneColor}
+                  strokeOpacity={0.35}
                   strokeWidth={1}
                 />
                 <text
                   x={leftWidth / 2}
                   y={centerY + 4}
                   textAnchor="middle"
-                  fill={lane.color}
+                  fill={laneColor}
                   style={{ fontFamily: 'var(--font-mono)', fontSize: compact ? '10px' : '11px', fontWeight: 600 }}
                 >
                   {lane.label}
@@ -214,7 +217,7 @@ export function SwimlaneDiagram({ strategy, state, compact = false }: SwimlaneDi
                 key={edge.id}
                 d={d}
                 fill="none"
-                stroke={edge.color}
+                stroke={toThemeColor(edge.color)}
                 strokeWidth={isCherryPick ? 2 : edge.kind === 'commit' ? 2.25 : 1.75}
                 strokeDasharray={isCherryPick ? '5 4' : undefined}
                 strokeLinecap="round"
@@ -236,10 +239,10 @@ export function SwimlaneDiagram({ strategy, state, compact = false }: SwimlaneDi
             const isActiveRel = commit.id === state.activeReleaseCommitId;
             const fill =
               commit.kind === 'hotfix' || commit.kind === 'cherry-pick'
-                ? '#FEF2F2'
+                ? 'var(--color-git-danger-soft)'
                 : commit.kind === 'merge' || commit.kind === 'release'
                   ? stroke
-                  : '#FFFFFF';
+                  : 'var(--color-surface)';
             const tags = tagsByCommit.get(commit.id) ?? [];
 
             return (
@@ -270,7 +273,7 @@ export function SwimlaneDiagram({ strategy, state, compact = false }: SwimlaneDi
                   x={cx}
                   y={cy + 20}
                   textAnchor="middle"
-                  fill="#52525B"
+                  fill="var(--color-slate)"
                   style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 500 }}
                 >
                   {commit.label}
@@ -315,7 +318,7 @@ export function SwimlaneDiagram({ strategy, state, compact = false }: SwimlaneDi
       <div
         role="region"
         aria-label={`Last simulated action for ${strategy.name}`}
-        className="border-t border-[#E4E4E7] bg-[#FAF9F6] px-4 py-3"
+        className="border-t border-line bg-canvas px-4 py-3"
       >
         <div className="flex flex-wrap items-center gap-2">
           {state.lastEvent.badge && (
@@ -325,9 +328,9 @@ export function SwimlaneDiagram({ strategy, state, compact = false }: SwimlaneDi
               {state.lastEvent.badge}
             </span>
           )}
-          <span className="text-sm font-medium text-[#18181B]">{state.lastEvent.title}</span>
+          <span className="text-sm font-medium text-ink">{state.lastEvent.title}</span>
         </div>
-        <p className="mt-1 text-xs leading-relaxed text-[#52525B]">{state.lastEvent.detail}</p>
+        <p className="mt-1 text-xs leading-relaxed text-slate">{state.lastEvent.detail}</p>
       </div>
     </div>
   );
