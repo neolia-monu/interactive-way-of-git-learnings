@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
+### Added
+- **Issue #17 (PR #28)** — Interactive Git Command Cheat Sheet (32 commands) & `Ctrl+K`/`Cmd+K` Command Palette with fuzzy search across commands, labs, stories, strategies, and routes.
+- **Issue #18 (PR #25)** — Git Internals X-Ray Mode (`buildGitObjectDatabase` + `GitXRayPanel`) visualizing content-addressed blobs, trees, commits, `.git/HEAD` refs, deduplication reuse counts, and dangling reflog objects.
+- **Issue #19 (PR #26)** — Timed Production Incident Fire-Drills (4 P0/P1 on-call scenarios with SLA timer, automated checks, and post-incident debrief runbooks).
+- **Issue #20 (PR #24)** — Big Tech Monorepo Scaling Track (42 GB monorepo simulator, partial/shallow clone, sparse checkout, submodules, signed commits, delta bars, and Piper/CitC comparison matrix).
+- **Issue #21 (PR #27)** — Shareable Playground DAG Snapshots & Custom Team Puzzle Builder (`?snapshot=` URL-encoded state, 5 goal rule types, Copy Link, and `PuzzleBanner`).
+- **Integration (PR #29)** — Wired `/drills` & `/monorepo` routes, `⌘K` palette trigger, X-Ray toggles in Guided Labs & Playground, Overview Advanced Toolkit showcase, and clean 2-row 390px mobile header (407/407 tests passing across 31 files).
+
 ## [1.1.0] - 2026-12-23
 
 ### Added
