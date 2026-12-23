@@ -210,9 +210,8 @@ export const TRACK3_ADVANCED: Lesson[] = [
       'git bisect start',
       'git bisect bad',
       'git bisect good v1.0',
-      'git bisect bad',
       'git bisect good',
-      'git bisect good',
+      'git bisect reset',
     ],
     solutionCommands: [
       'git bisect start',
