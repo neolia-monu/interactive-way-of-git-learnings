@@ -81,6 +81,7 @@ describe('SharePuzzleModal', () => {
 
   it('copies snapshot URL via clipboard API and shows Copied feedback', async () => {
     const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
     render(
       <SharePuzzleModal
         isOpen
@@ -92,17 +93,13 @@ describe('SharePuzzleModal', () => {
     );
 
     await user.click(screen.getByRole('button', { name: /copy link/i }));
-    expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1);
+    expect(writeText).toHaveBeenCalledTimes(1);
     expect(await screen.findByText(/copied/i)).toBeInTheDocument();
   });
 
   it('shows a graceful fallback message when clipboard write fails', async () => {
     const user = userEvent.setup();
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      writable: true,
-      value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
-    });
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'));
 
     render(
       <SharePuzzleModal
@@ -129,12 +126,13 @@ describe('SharePuzzleModal', () => {
       />,
     );
 
-    expect(screen.getByText(/8192|exceed|limit/i)).toBeInTheDocument();
+    expect(screen.getByText(/exceeding the 8192-character limit/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /copy link/i })).toBeDisabled();
   });
 
   it('validates Build Team Puzzle fields, previews URL, copies puzzle link, and invokes onLoadPuzzle', async () => {
     const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
     const onLoadPuzzle = vi.fn();
 
     render(
@@ -167,7 +165,7 @@ describe('SharePuzzleModal', () => {
     expect(playBtn).toBeEnabled();
 
     await user.click(copyBtn);
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(preview.value);
+    expect(writeText).toHaveBeenCalledWith(preview.value);
 
     await user.click(playBtn);
     expect(onLoadPuzzle).toHaveBeenCalledWith({
@@ -231,7 +229,7 @@ describe('PuzzleBanner', () => {
 
     expect(screen.getByText('Hotfix Drill')).toBeInTheDocument();
     expect(screen.getByText(puzzle.objective)).toBeInTheDocument();
-    expect(screen.getByText(/hotfix\/payment/i)).toBeInTheDocument();
+    expect(screen.getByText(/Have HEAD on branch "hotfix\/payment"/i)).toBeInTheDocument();
     expect(screen.getByText(/in progress/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /reset puzzle/i }));
