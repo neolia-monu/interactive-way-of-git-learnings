@@ -73,7 +73,7 @@ describe('IncidentDrillsView', () => {
 
     // Run a command so terminal has output
     await user.click(screen.getByRole('button', { name: 'git status' }));
-    expect(screen.getByText(/On branch main/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/On branch main/i).length).toBeGreaterThanOrEqual(1);
 
     // Switch to the bisect drill
     const bisectDrill = INCIDENT_DRILLS.find((d) => d.id === 'p1-bisect-checkout-regression')!;
