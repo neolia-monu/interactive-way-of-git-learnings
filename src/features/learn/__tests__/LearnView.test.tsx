@@ -118,4 +118,52 @@ describe('LearnView', () => {
     await user.type(input, 'git rebase -i main{Enter}');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
+
+  it('renders backticked commands in lesson prose, hints, and completion banner as code elements with no raw backticks', async () => {
+    const user = userEvent.setup();
+    render(
+      <LearnView
+        completedLessonIds={[]}
+        onCompleteLesson={vi.fn()}
+        initialLessonSlug="02-branches-as-pointers"
+      />,
+    );
+
+    const workspace = screen.getByRole('region', { name: /lab workspace/i });
+    const conceptCard = workspace.firstElementChild as HTMLElement;
+
+    // Summary, Mental Model, Big Tech note, and Objective contain backticked commands in Lab 02.
+    const inlineCodes = Array.from(conceptCard.querySelectorAll('code')).map((el) => el.textContent);
+    expect(inlineCodes).toContain('git switch -c feat/banner');
+    expect(inlineCodes).toContain('HEAD');
+    expect(inlineCodes).toContain('git merge feat/banner');
+    expect(inlineCodes).toContain('src/banner.ts');
+    expect(inlineCodes).toContain('main');
+    expect(conceptCard.textContent).not.toContain('`');
+
+    // Reveal first hint and verify backticked code chip renders without raw backticks.
+    await user.click(screen.getByRole('button', { name: /show hint/i }));
+    const hintText = screen.getByText(/Hint 1:/i).closest('li') as HTMLElement;
+    expect(hintText.querySelector('code')).toHaveTextContent('git switch -c feat/banner');
+    expect(hintText.textContent).not.toContain('`');
+
+    // Complete Lab 02 and verify successMessage renders code chips with zero raw backticks.
+    const input = screen.getByRole('textbox', { name: /git command input/i });
+    for (const cmd of [
+      'git switch -c feat/banner',
+      'edit src/banner.ts "export const banner = \'Welcome to GitAtlas\';"',
+      'git add src/banner.ts',
+      'git commit -m "feat: add welcome banner"',
+      'git switch main',
+      'git merge feat/banner',
+    ]) {
+      await user.clear(input);
+      await user.type(input, `${cmd}{Enter}`);
+    }
+
+    const banner = screen.getByText(/Lab Complete/i).closest('div')?.parentElement as HTMLElement;
+    expect(banner.textContent).not.toContain('`');
+    const bannerCodes = Array.from(banner.querySelectorAll('code')).map((el) => el.textContent);
+    expect(bannerCodes).toEqual(['main', 'feat/banner']);
+  });
 });
