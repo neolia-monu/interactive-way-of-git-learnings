@@ -86,17 +86,17 @@ export function StrategiesView() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 text-[#18181B] sm:px-6">
+    <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 text-ink sm:px-6">
       {/* Header */}
-      <header className="flex flex-col gap-4 border-b border-[#E4E4E7] pb-6 md:flex-row md:items-end md:justify-between">
+      <header className="flex flex-col gap-4 border-b border-line pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="font-mono text-xs font-medium uppercase tracking-widest text-[#2D6A4F]">
+          <p className="font-mono text-xs font-medium uppercase tracking-widest text-git-main">
             Visual Branching Lab
           </p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#18181B]">
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-ink">
             Branching Strategies
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#52525B]">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate">
             Simulate real production events — features, P0 hotfixes, and release cuts — across the
             four branching models used by startups, SaaS teams, and Big Tech.
           </p>
@@ -108,8 +108,8 @@ export function StrategiesView() {
           aria-pressed={compareMode}
           className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
             compareMode
-              ? 'border-[#2D6A4F] bg-[#ECFDF5] text-[#2D6A4F]'
-              : 'border-[#E4E4E7] bg-white text-[#18181B] hover:bg-[#F3F1EC]'
+              ? 'border-git-main bg-git-main-soft text-git-main'
+              : 'border-line bg-surface text-ink hover:bg-stone'
           }`}
         >
           <Columns2 className="h-4 w-4" aria-hidden="true" />
@@ -136,8 +136,8 @@ export function StrategiesView() {
                   onClick={() => setActiveId(strategy.id)}
                   className={`rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
                     selected
-                      ? 'border-[#18181B] bg-[#18181B] text-white'
-                      : 'border-[#E4E4E7] bg-white text-[#52525B] hover:bg-[#F3F1EC] hover:text-[#18181B]'
+                      ? 'border-ink bg-ink text-surface'
+                      : 'border-line bg-surface text-slate hover:bg-stone hover:text-ink'
                   }`}
                 >
                   {strategy.shortName}
@@ -146,14 +146,14 @@ export function StrategiesView() {
             })}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#E4E4E7] bg-[#F3F1EC] p-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1 text-xs font-medium text-[#52525B]">
+          <div className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-stone p-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1 text-xs font-medium text-slate">
               Left strategy
               <select
                 aria-label="Left strategy"
                 value={leftId}
                 onChange={(e) => setLeftId(e.target.value as StrategyId)}
-                className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-sm font-medium text-[#18181B]"
+                className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink"
               >
                 {STRATEGY_LIST.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -162,13 +162,13 @@ export function StrategiesView() {
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-xs font-medium text-[#52525B]">
+            <label className="flex flex-col gap-1 text-xs font-medium text-slate">
               Right strategy
               <select
                 aria-label="Right strategy"
                 value={rightId}
                 onChange={(e) => setRightId(e.target.value as StrategyId)}
-                className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-sm font-medium text-[#18181B]"
+                className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink"
               >
                 {STRATEGY_LIST.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -184,13 +184,13 @@ export function StrategiesView() {
         <div
           role="toolbar"
           aria-label="Strategy simulation controls"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E4E4E7] bg-[#FAF9F6] px-4 py-3"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-canvas px-4 py-3"
         >
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => runAction('ship_feature')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#2563EB]/30 bg-[#EFF6FF] px-3 py-1.5 text-sm font-medium text-[#2563EB] hover:bg-[#DBEAFE] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-git-cobalt/30 bg-git-cobalt-soft px-3 py-1.5 text-sm font-medium text-git-cobalt hover:bg-git-cobalt/15 transition-colors cursor-pointer"
             >
               <GitBranchPlus className="h-4 w-4" aria-hidden="true" />
               Ship Feature
@@ -198,7 +198,7 @@ export function StrategiesView() {
             <button
               type="button"
               onClick={() => runAction('hotfix')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#C2410C]/30 bg-[#FEF2F2] px-3 py-1.5 text-sm font-medium text-[#C2410C] hover:bg-[#FEE2E2] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-git-danger/30 bg-git-danger-soft px-3 py-1.5 text-sm font-medium text-git-danger hover:bg-git-danger/15 transition-colors cursor-pointer"
             >
               <AlertTriangle className="h-4 w-4" aria-hidden="true" />
               P0 Production Hotfix
@@ -206,7 +206,7 @@ export function StrategiesView() {
             <button
               type="button"
               onClick={() => runAction('cut_release')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#7C3AED]/30 bg-[#F5F3FF] px-3 py-1.5 text-sm font-medium text-[#7C3AED] hover:bg-[#EDE9FE] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-git-plum/30 bg-git-plum-soft px-3 py-1.5 text-sm font-medium text-git-plum hover:bg-git-plum/15 transition-colors cursor-pointer"
             >
               <Tag className="h-4 w-4" aria-hidden="true" />
               Cut Release
@@ -216,7 +216,7 @@ export function StrategiesView() {
           <button
             type="button"
             onClick={() => runAction('reset')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-3 py-1.5 text-sm font-medium text-[#52525B] hover:bg-[#F3F1EC] hover:text-[#18181B] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-slate hover:bg-stone hover:text-ink transition-colors cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Reset
@@ -230,19 +230,19 @@ export function StrategiesView() {
 
             {/* Authentic rules, pros/cons, and Big-Tech context */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-              <div className="rounded-xl border border-[#E4E4E7] bg-white p-5 lg:col-span-2">
-                <h2 className="text-base font-semibold text-[#18181B]">
+              <div className="rounded-xl border border-line bg-surface p-5 lg:col-span-2">
+                <h2 className="text-base font-semibold text-ink">
                   {activeStrategy.name} — How It Works
                 </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#52525B]">
+                <p className="mt-1.5 text-sm leading-relaxed text-slate">
                   {activeStrategy.summary}
                 </p>
 
                 <ul className="mt-4 space-y-2">
                   {activeStrategy.rules.map((rule) => (
-                    <li key={rule} className="flex items-start gap-2 text-sm text-[#18181B]">
+                    <li key={rule} className="flex items-start gap-2 text-sm text-ink">
                       <CheckCircle2
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#2D6A4F]"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-git-main"
                         aria-hidden="true"
                       />
                       <span>{rule}</span>
@@ -250,29 +250,29 @@ export function StrategiesView() {
                   ))}
                 </ul>
 
-                <div className="mt-4 rounded-lg border border-[#E4E4E7] bg-[#F3F1EC] px-4 py-3 text-xs leading-relaxed text-[#52525B]">
-                  <span className="font-semibold text-[#18181B]">Industry context: </span>
+                <div className="mt-4 rounded-lg border border-line bg-stone px-4 py-3 text-xs leading-relaxed text-slate">
+                  <span className="font-semibold text-ink">Industry context: </span>
                   {activeStrategy.bigTechNote}
                 </div>
               </div>
 
               <div className="space-y-4">
-                <div className="rounded-xl border border-[#E4E4E7] bg-white p-4">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#2D6A4F]">
+                <div className="rounded-xl border border-line bg-surface p-4">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-git-main">
                     Strengths
                   </h3>
-                  <ul className="mt-2 space-y-1.5 text-sm text-[#52525B]">
+                  <ul className="mt-2 space-y-1.5 text-sm text-slate">
                     {activeStrategy.pros.map((pro) => (
                       <li key={pro}>• {pro}</li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="rounded-xl border border-[#E4E4E7] bg-white p-4">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#C2410C]">
+                <div className="rounded-xl border border-line bg-surface p-4">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-git-danger">
                     Watch Out For
                   </h3>
-                  <ul className="mt-2 space-y-1.5 text-sm text-[#52525B]">
+                  <ul className="mt-2 space-y-1.5 text-sm text-slate">
                     {activeStrategy.cons.map((con) => (
                       <li key={con}>• {con}</li>
                     ))}
@@ -300,25 +300,25 @@ export function StrategiesView() {
       {/* Comparison Matrix Table */}
       <section className="space-y-3">
         <div className="flex items-center gap-2">
-          <ArrowRightLeft className="h-4 w-4 text-[#52525B]" aria-hidden="true" />
-          <h2 className="text-lg font-semibold text-[#18181B]">Comparison Matrix</h2>
+          <ArrowRightLeft className="h-4 w-4 text-slate" aria-hidden="true" />
+          <h2 className="text-lg font-semibold text-ink">Comparison Matrix</h2>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-[#E4E4E7] bg-white">
+        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
           <table
             aria-label="Strategy comparison matrix"
             className="w-full min-w-[720px] border-collapse text-left text-sm"
           >
             <thead>
-              <tr className="border-b border-[#E4E4E7] bg-[#FAF9F6]">
-                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#71717A]">
+              <tr className="border-b border-line bg-canvas">
+                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted">
                   Dimension
                 </th>
                 {STRATEGY_LIST.map((strategy) => (
                   <th
                     key={strategy.id}
-                    className={`px-4 py-3 text-xs font-semibold text-[#18181B] ${
-                      !compareMode && strategy.id === activeId ? 'bg-[#ECFDF5]/60' : ''
+                    className={`px-4 py-3 text-xs font-semibold text-ink ${
+                      !compareMode && strategy.id === activeId ? 'bg-git-main-soft/60' : ''
                     }`}
                   >
                     {strategy.shortName}
@@ -326,20 +326,20 @@ export function StrategiesView() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E4E4E7]">
+            <tbody className="divide-y divide-line">
               {MATRIX_ROWS.map((row) => (
                 <tr key={row.label} className="align-top">
                   <th
                     scope="row"
-                    className="whitespace-nowrap px-4 py-3 text-xs font-semibold text-[#52525B]"
+                    className="whitespace-nowrap px-4 py-3 text-xs font-semibold text-slate"
                   >
                     {row.label}
                   </th>
                   {STRATEGY_LIST.map((strategy) => (
                     <td
                       key={strategy.id}
-                      className={`px-4 py-3 text-xs leading-relaxed text-[#18181B] ${
-                        !compareMode && strategy.id === activeId ? 'bg-[#ECFDF5]/40' : ''
+                      className={`px-4 py-3 text-xs leading-relaxed text-ink ${
+                        !compareMode && strategy.id === activeId ? 'bg-git-main-soft/40' : ''
                       }`}
                     >
                       {row.accessor(strategy.id)}
@@ -356,16 +356,16 @@ export function StrategiesView() {
       <section
         role="region"
         aria-label="Which Strategy Fits Your Team?"
-        className="rounded-xl border border-[#E4E4E7] bg-white p-6"
+        className="rounded-xl border border-line bg-surface p-6"
       >
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E4E4E7] pb-4">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
           <div className="flex items-start gap-2.5">
-            <Compass className="mt-0.5 h-5 w-5 text-[#2D6A4F]" aria-hidden="true" />
+            <Compass className="mt-0.5 h-5 w-5 text-git-main" aria-hidden="true" />
             <div>
-              <h2 className="text-lg font-semibold text-[#18181B]">
+              <h2 className="text-lg font-semibold text-ink">
                 Which Strategy Fits Your Team?
               </h2>
-              <p className="mt-0.5 text-sm text-[#52525B]">
+              <p className="mt-0.5 text-sm text-slate">
                 Answer 3 quick questions about how you ship to get a pragmatic recommendation.
               </p>
             </div>
@@ -376,10 +376,10 @@ export function StrategiesView() {
           <div className="space-y-5 lg:col-span-2">
             {DECISION_QUIZ_QUESTIONS.map((question, qIndex) => (
               <fieldset key={question.id} className="space-y-2">
-                <legend className="text-sm font-semibold text-[#18181B]">
+                <legend className="text-sm font-semibold text-ink">
                   {qIndex + 1}. {question.prompt}
                 </legend>
-                <p className="text-xs text-[#71717A]">{question.description}</p>
+                <p className="text-xs text-muted">{question.description}</p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {question.options.map((option) => {
                     const selected = quizAnswers[question.id] === option.value;
@@ -396,12 +396,12 @@ export function StrategiesView() {
                         }
                         className={`rounded-lg border px-3 py-2.5 text-left transition-colors cursor-pointer ${
                           selected
-                            ? 'border-[#2D6A4F] bg-[#ECFDF5] text-[#18181B]'
-                            : 'border-[#E4E4E7] bg-[#FAF9F6] text-[#52525B] hover:border-[#71717A]/50 hover:text-[#18181B]'
+                            ? 'border-git-main bg-git-main-soft text-ink'
+                            : 'border-line bg-canvas text-slate hover:border-muted/50 hover:text-ink'
                         }`}
                       >
                         <div className="text-xs font-semibold">{option.label}</div>
-                        <div className="mt-0.5 text-[11px] text-[#71717A]">{option.hint}</div>
+                        <div className="mt-0.5 text-[11px] text-muted">{option.hint}</div>
                       </button>
                     );
                   })}
@@ -412,28 +412,28 @@ export function StrategiesView() {
 
           <div
             data-testid="quiz-recommendation"
-            className="flex flex-col justify-between rounded-xl border border-[#2D6A4F]/25 bg-[#FAF9F6] p-5"
+            className="flex flex-col justify-between rounded-xl border border-git-main/25 bg-canvas p-5"
           >
             <div>
-              <span className="inline-block rounded-full border border-[#2D6A4F]/30 bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-[#2D6A4F]">
+              <span className="inline-block rounded-full border border-git-main/30 bg-git-main-soft px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-git-main">
                 {recommendation.confidence}
               </span>
-              <h3 className="mt-3 text-xl font-semibold text-[#18181B]">
+              <h3 className="mt-3 text-xl font-semibold text-ink">
                 {recommendedStrategy.name}
               </h3>
-              <p className="mt-1 text-xs font-medium text-[#2D6A4F]">
+              <p className="mt-1 text-xs font-medium text-git-main">
                 {recommendedStrategy.tagline}
               </p>
-              <p className="mt-3 text-sm leading-relaxed text-[#52525B]">
+              <p className="mt-3 text-sm leading-relaxed text-slate">
                 {recommendation.reason}
               </p>
-              <div className="mt-4 rounded-lg border border-[#E4E4E7] bg-white p-3 text-xs text-[#52525B]">
-                <span className="font-semibold text-[#18181B]">Key trade-off: </span>
+              <div className="mt-4 rounded-lg border border-line bg-surface p-3 text-xs text-slate">
+                <span className="font-semibold text-ink">Key trade-off: </span>
                 {recommendation.tradeOff}
               </div>
-              <p className="mt-3 text-xs text-[#71717A]">
+              <p className="mt-3 text-xs text-muted">
                 Runner-up:{' '}
-                <span className="font-medium text-[#52525B]">{runnerUpStrategy.name}</span>
+                <span className="font-medium text-slate">{runnerUpStrategy.name}</span>
               </p>
             </div>
 
@@ -443,7 +443,7 @@ export function StrategiesView() {
                 setCompareMode(false);
                 setActiveId(recommendedStrategy.id);
               }}
-              className="mt-5 w-full rounded-lg bg-[#18181B] px-4 py-2 text-sm font-medium text-white hover:bg-[#27272A] transition-colors cursor-pointer"
+              className="mt-5 w-full rounded-lg bg-ink px-4 py-2 text-sm font-medium text-surface hover:bg-ink/90 transition-colors cursor-pointer"
             >
               Simulate {recommendedStrategy.shortName}
             </button>

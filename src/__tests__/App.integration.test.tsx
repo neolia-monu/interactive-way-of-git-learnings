@@ -6,11 +6,14 @@ import { LESSONS } from '../data/lessons';
 
 const LESSONS_KEY = 'gitatlas.completedLessons';
 const STORIES_KEY = 'gitatlas.completedStories';
+const THEME_KEY = 'gitatlas.theme';
 
 describe('App integration', () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.history.replaceState(null, '', '/');
+    document.documentElement.classList.remove('dark');
+    document.documentElement.removeAttribute('data-theme');
   });
 
   it('renders the Overview dashboard with live DAG preview, 4 track cards, and feature showcase', () => {
@@ -155,5 +158,37 @@ describe('App integration', () => {
     expect(() => render(<App />)).not.toThrow();
     expect(screen.getByText('0/17 labs')).toBeInTheDocument();
     getItemSpy.mockRestore();
+  });
+
+  it('toggles dark mode in the header, updates html.dark and data-theme, and persists to localStorage', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const header = screen.getByRole('banner');
+    const toggle = within(header).getByRole('button', { name: /Switch to dark mode/i });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+
+    await user.click(toggle);
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(window.localStorage.getItem(THEME_KEY)).toBe('dark');
+    expect(within(header).getByRole('button', { name: /Switch to light mode/i })).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(within(header).getByRole('button', { name: /Switch to light mode/i }));
+
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(window.localStorage.getItem(THEME_KEY)).toBe('light');
+  });
+
+  it('hydrates stored dark mode preference on initial render', () => {
+    window.localStorage.setItem(THEME_KEY, 'dark');
+    render(<App />);
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(screen.getByRole('button', { name: /Switch to light mode/i })).toHaveAttribute('aria-pressed', 'true');
   });
 });

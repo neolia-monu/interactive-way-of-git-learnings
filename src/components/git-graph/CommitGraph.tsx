@@ -4,6 +4,9 @@ import { computeDagLayout } from '../../engine';
 import type { DagNodePos, GitRepoState } from '../../engine';
 import { Badge, Button, Card, cx } from '../ui/Primitives';
 import type { Tone } from '../ui/Primitives';
+import { toThemeColor } from '../../lib/theme';
+
+export { toThemeColor };
 
 export type CommitGraphProps = {
   state: GitRepoState;
@@ -25,27 +28,27 @@ type PillStyle = {
 const BISECT_STYLES: Record<NonNullable<DagNodePos['bisectStatus']>, { tone: Tone; pill: PillStyle; label: string }> = {
   good: {
     tone: 'main',
-    pill: { fill: '#ECFDF5', stroke: '#2D6A4F', text: '#2D6A4F' },
+    pill: { fill: 'var(--color-git-main-soft)', stroke: 'var(--color-git-main)', text: 'var(--color-git-main)' },
     label: 'good',
   },
   bad: {
     tone: 'danger',
-    pill: { fill: '#FEF2F2', stroke: '#C2410C', text: '#C2410C' },
+    pill: { fill: 'var(--color-git-danger-soft)', stroke: 'var(--color-git-danger)', text: 'var(--color-git-danger)' },
     label: 'bad',
   },
   candidate: {
     tone: 'ochre',
-    pill: { fill: '#FFFBEB', stroke: '#B45309', text: '#B45309' },
+    pill: { fill: 'var(--color-git-ochre-soft)', stroke: 'var(--color-git-ochre)', text: 'var(--color-git-ochre)' },
     label: 'candidate',
   },
   current: {
     tone: 'cobalt',
-    pill: { fill: '#EFF6FF', stroke: '#2563EB', text: '#2563EB' },
+    pill: { fill: 'var(--color-git-cobalt-soft)', stroke: 'var(--color-git-cobalt)', text: 'var(--color-git-cobalt)' },
     label: 'testing',
   },
   culprit: {
     tone: 'danger',
-    pill: { fill: '#FEF2F2', stroke: '#C2410C', text: '#C2410C' },
+    pill: { fill: 'var(--color-git-danger-soft)', stroke: 'var(--color-git-danger)', text: 'var(--color-git-danger)' },
     label: 'culprit',
   },
 };
@@ -56,15 +59,15 @@ function estimatePillWidth(label: string, charWidth = 6.2, pad = 14): number {
 
 function getRefPillStyle(refName: string, isHead: boolean): PillStyle {
   if (isHead && refName === 'HEAD') {
-    return { fill: '#18181B', stroke: '#18181B', text: '#FFFFFF' };
+    return { fill: 'var(--color-ink)', stroke: 'var(--color-ink)', text: 'var(--color-surface)' };
   }
   if (refName.startsWith('origin/')) {
-    return { fill: '#EFF6FF', stroke: '#2563EB', text: '#2563EB', dash: '3 2' };
+    return { fill: 'var(--color-git-cobalt-soft)', stroke: 'var(--color-git-cobalt)', text: 'var(--color-git-cobalt)', dash: '3 2' };
   }
   if (refName === 'main') {
-    return { fill: '#ECFDF5', stroke: '#2D6A4F', text: '#2D6A4F' };
+    return { fill: 'var(--color-git-main-soft)', stroke: 'var(--color-git-main)', text: 'var(--color-git-main)' };
   }
-  return { fill: '#FFFFFF', stroke: '#52525B', text: '#18181B' };
+  return { fill: 'var(--color-surface)', stroke: 'var(--color-slate)', text: 'var(--color-ink)' };
 }
 
 function getChangedFiles(state: GitRepoState, node: DagNodePos): Array<{ path: string; status: 'added' | 'modified' | 'snapshot' }> {
@@ -185,7 +188,7 @@ export function CommitGraph({
                   y1={y}
                   x2={layout.width}
                   y2={y}
-                  stroke="#E4E4E7"
+                  stroke="var(--color-line)"
                   strokeWidth={1}
                   strokeDasharray="2 6"
                   opacity={0.65}
@@ -202,7 +205,7 @@ export function CommitGraph({
                     data-edge={`${edge.from}->${edge.to}`}
                     d={d}
                     fill="none"
-                    stroke={edge.color}
+                    stroke={toThemeColor(edge.color)}
                     strokeWidth={compact ? 1.75 : 2}
                     strokeOpacity={edge.dashed ? 0.6 : 0.85}
                     strokeDasharray={edge.dashed ? '5 4' : undefined}
@@ -220,14 +223,14 @@ export function CommitGraph({
                 const bisectMeta = node.bisectStatus ? BISECT_STYLES[node.bisectStatus] : null;
                 const ringStroke =
                   bisectMeta?.label === 'bad' || bisectMeta?.label === 'culprit'
-                    ? '#C2410C'
+                    ? 'var(--color-git-danger)'
                     : bisectMeta?.label === 'good'
-                      ? '#2D6A4F'
+                      ? 'var(--color-git-main)'
                       : bisectMeta?.label === 'testing'
-                        ? '#2563EB'
+                        ? 'var(--color-git-cobalt)'
                         : node.isHead
-                          ? '#18181B'
-                          : node.laneColor;
+                          ? 'var(--color-ink)'
+                          : toThemeColor(node.laneColor);
 
                 const topPills: Array<{ key: string; label: string; style: PillStyle }> = [];
                 if (node.isHead) {
@@ -240,7 +243,7 @@ export function CommitGraph({
                   topPills.push({
                     key: `tag-${tag}`,
                     label: tag,
-                    style: { fill: '#F5F3FF', stroke: '#7C3AED', text: '#7C3AED' },
+                    style: { fill: 'var(--color-git-plum-soft)', stroke: 'var(--color-git-plum)', text: 'var(--color-git-plum)' },
                   });
                 }
 
@@ -252,14 +255,14 @@ export function CommitGraph({
                   statusPills.push({
                     key: 'remote',
                     label: 'remote',
-                    style: { fill: '#EFF6FF', stroke: '#2563EB', text: '#2563EB', dash: '3 2' },
+                    style: { fill: 'var(--color-git-cobalt-soft)', stroke: 'var(--color-git-cobalt)', text: 'var(--color-git-cobalt)', dash: '3 2' },
                   });
                 }
                 if (node.isOrphaned) {
                   statusPills.push({
                     key: 'orphaned',
                     label: 'orphaned',
-                    style: { fill: '#F3F1EC', stroke: '#71717A', text: '#71717A', dash: '3 2' },
+                    style: { fill: 'var(--color-stone)', stroke: 'var(--color-muted)', text: 'var(--color-muted)', dash: '3 2' },
                   });
                 }
 
@@ -300,22 +303,22 @@ export function CommitGraph({
                     {(isHighlighted || isSelected) && (
                       <circle
                         r={nodeRadius + 7}
-                        fill={isSelected ? '#EFF6FF' : 'none'}
+                        fill={isSelected ? 'var(--color-git-cobalt-soft)' : 'none'}
                         fillOpacity={isSelected ? 0.7 : 0}
-                        stroke={isSelected ? '#2563EB' : '#B45309'}
+                        stroke={isSelected ? 'var(--color-git-cobalt)' : 'var(--color-git-ochre)'}
                         strokeWidth={isSelected ? 2 : 1.75}
                         strokeDasharray={isHighlighted && !isSelected ? '3 2' : undefined}
                       />
                     )}
                     {node.isHead && (
-                      <circle r={nodeRadius + 4} fill="none" stroke="#18181B" strokeWidth={1.75} opacity={0.85} />
+                      <circle r={nodeRadius + 4} fill="none" stroke="var(--color-ink)" strokeWidth={1.75} opacity={0.85} />
                     )}
                     {node.isRemoteOnly && !node.isHead && (
                       <circle
                         r={nodeRadius + 4}
-                        fill="#EFF6FF"
+                        fill="var(--color-git-cobalt-soft)"
                         fillOpacity={0.5}
-                        stroke="#2563EB"
+                        stroke="var(--color-git-cobalt)"
                         strokeWidth={1.25}
                         strokeDasharray="3 2"
                       />
@@ -324,7 +327,7 @@ export function CommitGraph({
                     {/* Main commit circle */}
                     <circle
                       r={nodeRadius}
-                      fill={node.isOrphaned ? '#FAF9F6' : node.isRemoteOnly ? '#EFF6FF' : '#FFFFFF'}
+                      fill={node.isOrphaned ? 'var(--color-canvas)' : node.isRemoteOnly ? 'var(--color-git-cobalt-soft)' : 'var(--color-surface)'}
                       stroke={ringStroke}
                       strokeWidth={node.isHead ? 3 : 2.5}
                       strokeDasharray={node.isOrphaned ? '4 3' : undefined}
@@ -332,7 +335,7 @@ export function CommitGraph({
                     />
                     <circle
                       r={compact ? 4 : 4.5}
-                      fill={node.isOrphaned ? '#71717A' : ringStroke}
+                      fill={node.isOrphaned ? 'var(--color-muted)' : ringStroke}
                       opacity={node.isOrphaned ? 0.7 : 1}
                     />
 
@@ -373,7 +376,7 @@ export function CommitGraph({
                     <text
                       y={nodeRadius + 14}
                       textAnchor="middle"
-                      fill="#52525B"
+                      fill="var(--color-slate)"
                       fontSize={10}
                       fontFamily="var(--font-mono)"
                     >

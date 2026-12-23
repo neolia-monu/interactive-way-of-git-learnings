@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { GitBranch } from 'lucide-react';
-import { cx } from './components';
+import { ThemeToggle, cx } from './components';
 import { LESSONS } from './data/lessons';
 import { LearnView } from './features/learn';
 import { OverviewPage } from './features/overview/OverviewPage';
@@ -13,6 +13,8 @@ import {
   loadStringList,
   saveStringList,
 } from './lib/progress';
+import { applyTheme, loadTheme, saveTheme } from './lib/theme';
+import type { Theme } from './lib/theme';
 
 type AppRoute = '/' | '/learn' | '/story' | '/strategies' | '/playground';
 
@@ -50,6 +52,19 @@ export default function App() {
   const [completedStoryIds, setCompletedStoryIds] = useState<string[]>(() =>
     loadStringList(COMPLETED_STORIES_KEY),
   );
+  const [theme, setTheme] = useState<Theme>(() => loadTheme());
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next: Theme = prev === 'dark' ? 'light' : 'dark';
+      saveTheme(next);
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -148,21 +163,24 @@ export default function App() {
             })}
           </nav>
 
-          <a
-            href="/learn"
-            onClick={(event) => {
-              event.preventDefault();
-              navigate('/learn');
-            }}
-            className="hidden shrink-0 items-center gap-1.5 rounded-full border border-line bg-stone px-2.5 py-1 font-mono text-xs text-slate transition-colors hover:border-slate/40 hover:text-ink sm:inline-flex"
-            aria-label={`Progress: ${completedLessonIds.length} of ${LESSONS.length} labs completed`}
-          >
-            <span
-              className="h-1.5 w-1.5 rounded-full bg-git-main"
-              aria-hidden="true"
-            />
-            {completedLessonIds.length}/{LESSONS.length} labs
-          </a>
+          <div className="flex shrink-0 items-center gap-2">
+            <a
+              href="/learn"
+              onClick={(event) => {
+                event.preventDefault();
+                navigate('/learn');
+              }}
+              className="hidden shrink-0 items-center gap-1.5 rounded-full border border-line bg-stone px-2.5 py-1 font-mono text-xs text-slate transition-colors hover:border-slate/40 hover:text-ink sm:inline-flex"
+              aria-label={`Progress: ${completedLessonIds.length} of ${LESSONS.length} labs completed`}
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-git-main"
+                aria-hidden="true"
+              />
+              {completedLessonIds.length}/{LESSONS.length} labs
+            </a>
+            <ThemeToggle theme={theme} onToggle={handleToggleTheme} />
+          </div>
         </div>
       </header>
 
