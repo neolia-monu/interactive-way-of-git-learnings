@@ -24,3 +24,13 @@ export { applyInteractiveRebase, executeGitCommand, resolveConflict } from './co
 export { simulateRemoteCommit } from './remote';
 export { computeDagLayout, getHeadCommitId, getReachableCommitIds, LANE_COLORS } from './layout';
 export { tokenize, parseCommand } from './parser';
+export { buildGitObjectDatabase } from './internals';
+export type {
+  BlobObject,
+  CommitObject,
+  GitObjectDatabase,
+  GitObjectStats,
+  RefPointers,
+  TreeEntry,
+  TreeObject,
+} from './internals';

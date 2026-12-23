@@ -3,13 +3,20 @@ import {
   ArrowRight,
   BookOpen,
   Compass,
+  FolderGit2,
   GitBranch,
+  ScanSearch,
+  Search,
+  Share2,
+  Siren,
   Terminal,
   Users,
 } from 'lucide-react';
 import { Badge, Card, CommitGraph, SectionHeader, cx } from '../../components';
 import type { Tone } from '../../components';
+import { INCIDENT_DRILLS } from '../../data/drills';
 import { LESSONS, LESSON_TRACKS } from '../../data/lessons';
+import { MONOREPO_LABS } from '../../data/monorepo';
 import { STORIES } from '../../data/stories';
 import { STRATEGY_LIST } from '../../data/strategies';
 import { createInitialRepo, executeGitCommand } from '../../engine';
@@ -17,7 +24,10 @@ import { createInitialRepo, executeGitCommand } from '../../engine';
 export type OverviewPageProps = {
   completedLessonIds: string[];
   completedStoryIds: string[];
+  completedDrillIds?: string[];
+  completedMonorepoIds?: string[];
   onNavigate: (path: string, options?: { lessonSlug?: string }) => void;
+  onOpenPalette?: () => void;
 };
 
 const TRACK_TOP_BORDER: Record<Tone, string> = {
@@ -59,7 +69,10 @@ function buildPreviewRepo() {
 export function OverviewPage({
   completedLessonIds,
   completedStoryIds,
+  completedDrillIds = [],
+  completedMonorepoIds = [],
   onNavigate,
+  onOpenPalette,
 }: OverviewPageProps) {
   const previewRepo = useMemo(() => buildPreviewRepo(), []);
   const [selectedCommitId, setSelectedCommitId] = useState<string | null>(null);
@@ -357,6 +370,183 @@ export function OverviewPage({
               </span>
               <span className="inline-flex items-center gap-1 font-medium text-ink">
                 Launch
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      {/* Deep-Dive & Staff Engineering Toolkit (v1.2.0) */}
+      <section className="space-y-6" aria-label="Advanced toolkit">
+        <SectionHeader
+          eyebrow="Advanced Toolkit"
+          title="Built for on-call incidents and Big Tech scale"
+          description="Go beyond diagrams with timed recovery drills, monorepo scaling simulators, object-database X-Ray inspection, instant command lookup, and shareable team puzzles."
+        />
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <a
+            href="/drills"
+            onClick={(event) => {
+              event.preventDefault();
+              onNavigate('/drills');
+            }}
+            className="group flex flex-col justify-between rounded-xl border border-line bg-surface p-5 transition-colors hover:border-slate/40 hover:bg-stone/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate/30 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-git-danger-soft text-git-danger">
+                  <Siren className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <Badge tone="danger">{INCIDENT_DRILLS.length} drills</Badge>
+              </div>
+              <h3 className="text-base font-semibold text-ink">
+                Incident Fire-Drills
+              </h3>
+              <p className="text-sm leading-relaxed text-slate">
+                Timed P0/P1 recovery drills: revert bad deploys, scrub unpushed
+                secrets, bisect regressions, and run fix-forward release hotfixes.
+              </p>
+            </div>
+            <div className="mt-5 flex items-center justify-between border-t border-line pt-3 text-xs">
+              <span className="font-mono text-muted">
+                {completedDrillIds.length}/{INCIDENT_DRILLS.length} resolved
+              </span>
+              <span className="inline-flex items-center gap-1 font-medium text-ink">
+                Start drill
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </div>
+          </a>
+
+          <a
+            href="/monorepo"
+            onClick={(event) => {
+              event.preventDefault();
+              onNavigate('/monorepo');
+            }}
+            className="group flex flex-col justify-between rounded-xl border border-line bg-surface p-5 transition-colors hover:border-slate/40 hover:bg-stone/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate/30 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-git-ochre-soft text-git-ochre">
+                  <FolderGit2 className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <Badge tone="ochre">{MONOREPO_LABS.length} labs</Badge>
+              </div>
+              <h3 className="text-base font-semibold text-ink">
+                Monorepo Scaling
+              </h3>
+              <p className="text-sm leading-relaxed text-slate">
+                Simulate partial clones, sparse-checkout cone mode, submodule
+                recovery, signed commits, and Git vs Piper comparisons.
+              </p>
+            </div>
+            <div className="mt-5 flex items-center justify-between border-t border-line pt-3 text-xs">
+              <span className="font-mono text-muted">
+                {completedMonorepoIds.length}/{MONOREPO_LABS.length} done
+              </span>
+              <span className="inline-flex items-center gap-1 font-medium text-ink">
+                Explore track
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </div>
+          </a>
+
+          <a
+            href="/learn"
+            onClick={(event) => {
+              event.preventDefault();
+              onNavigate('/learn');
+            }}
+            className="group flex flex-col justify-between rounded-xl border border-line bg-surface p-5 transition-colors hover:border-slate/40 hover:bg-stone/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate/30 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-git-plum-soft text-git-plum">
+                  <ScanSearch className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <Badge tone="plum">Blobs · Trees</Badge>
+              </div>
+              <h3 className="text-base font-semibold text-ink">
+                Git Internals X-Ray
+              </h3>
+              <p className="text-sm leading-relaxed text-slate">
+                Toggle X-Ray inside Guided Labs or Playground to inspect
+                content-addressed blobs, trees, commits, and{' '}
+                <code className="rounded bg-stone px-1 py-0.5 font-mono text-xs text-ink">
+                  .git/HEAD
+                </code>{' '}
+                refs.
+              </p>
+            </div>
+            <div className="mt-5 flex items-center justify-between border-t border-line pt-3 text-xs">
+              <span className="font-mono text-muted">In Labs & Playground</span>
+              <span className="inline-flex items-center gap-1 font-medium text-ink">
+                Inspect
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </div>
+          </a>
+
+          <button
+            type="button"
+            onClick={() => onOpenPalette?.()}
+            className="group flex cursor-pointer flex-col justify-between rounded-xl border border-line bg-surface p-5 text-left transition-colors hover:border-slate/40 hover:bg-stone/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate/30 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:col-span-1 lg:col-span-1"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-git-cobalt-soft text-git-cobalt">
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <Badge tone="cobalt">Ctrl / ⌘K</Badge>
+              </div>
+              <h3 className="text-base font-semibold text-ink">
+                Command Cheat Sheet Palette
+              </h3>
+              <p className="text-sm leading-relaxed text-slate">
+                Fuzzy-search Git commands with safety badges, flags, labs,
+                stories, and one-click jumps to try commands in the Playground.
+              </p>
+            </div>
+            <div className="mt-5 flex items-center justify-between border-t border-line pt-3 text-xs">
+              <span className="font-mono text-muted">Keyboard-first</span>
+              <span className="inline-flex items-center gap-1 font-medium text-ink">
+                Open palette
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </div>
+          </button>
+
+          <a
+            href="/playground"
+            onClick={(event) => {
+              event.preventDefault();
+              onNavigate('/playground');
+            }}
+            className="group flex flex-col justify-between rounded-xl border border-line bg-surface p-5 transition-colors hover:border-slate/40 hover:bg-stone/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate/30 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:col-span-2 lg:col-span-2"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-git-main-soft text-git-main">
+                  <Share2 className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <Badge tone="main">URL-encoded</Badge>
+              </div>
+              <h3 className="text-base font-semibold text-ink">
+                Shareable Team Puzzles & Snapshots
+              </h3>
+              <p className="max-w-2xl text-sm leading-relaxed text-slate">
+                Encode any Playground DAG state or custom team puzzle into a
+                shareable link — complete with starting setup, objective banner,
+                and live automated goal checking.
+              </p>
+            </div>
+            <div className="mt-5 flex items-center justify-between border-t border-line pt-3 text-xs">
+              <span className="font-mono text-muted">No backend required</span>
+              <span className="inline-flex items-center gap-1 font-medium text-ink">
+                Build a puzzle
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
             </div>

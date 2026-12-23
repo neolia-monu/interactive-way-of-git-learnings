@@ -26,10 +26,10 @@ describe('v1.2.0 integration', () => {
     // Open via Ctrl+K keyboard shortcut
     await user.keyboard('{Control>}k{/Control}');
     const palette = screen.getByRole('dialog');
-    const searchInput = within(palette).getByRole('textbox');
+    const searchInput = within(palette).getByRole('combobox');
     await user.type(searchInput, 'Incident Fire-Drills');
 
-    await user.click(within(palette).getByText(/Incident Fire-Drills/i));
+    await user.click(within(palette).getByRole('option', { name: /Incident Fire-Drills/i }));
     expect(window.location.pathname).toBe('/drills');
     expect(screen.getByRole('heading', { level: 1, name: /Incident Fire-Drills/i })).toBeInTheDocument();
   });
@@ -51,10 +51,11 @@ describe('v1.2.0 integration', () => {
     const { unmount } = render(<App />);
 
     await user.click(screen.getByRole('button', { name: /X-Ray Internals/i }));
-    expect(screen.getByRole('tab', { name: /Blobs/i })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Trees/i })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Commits/i })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Refs/i })).toBeInTheDocument();
+    const xrayTabs = screen.getByRole('tablist', { name: /Git internals view/i });
+    expect(within(xrayTabs).getByRole('tab', { name: /Blobs/i })).toBeInTheDocument();
+    expect(within(xrayTabs).getByRole('tab', { name: /^Trees/i })).toBeInTheDocument();
+    expect(within(xrayTabs).getByRole('tab', { name: /Commits/i })).toBeInTheDocument();
+    expect(within(xrayTabs).getByRole('tab', { name: /Refs/i })).toBeInTheDocument();
     expect(screen.getByText(/\.git\/HEAD/i)).toBeInTheDocument();
 
     // Sidebar also exposes quick link to Monorepo Scaling Track
@@ -104,7 +105,7 @@ describe('v1.2.0 integration', () => {
     render(<App />);
 
     await waitFor(() => {
-      expect(screen.getByText(/from-palette/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/from-palette/i).length).toBeGreaterThanOrEqual(2);
     });
   });
 });

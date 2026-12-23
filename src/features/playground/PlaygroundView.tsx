@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState } from 'react';
-import { CloudDownload, RotateCcw, Terminal } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { CloudDownload, RotateCcw, ScanSearch, Share2, Terminal } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -7,6 +7,7 @@ import {
   CommitGraph,
   FourZonesBoard,
   GitTerminal,
+  GitXRayPanel,
   InteractiveRebaseModal,
 } from '../../components';
 import type { TerminalOutputLine } from '../../components';
@@ -18,6 +19,18 @@ import {
   simulateRemoteCommit,
 } from '../../engine';
 import type { GitRepoState, InteractiveRebaseStep, PresetName, VisualEvent } from '../../engine';
+import {
+  evaluatePuzzleGoal,
+  parseShareParam,
+  reconstructRepoFromPayload,
+} from '../../lib/snapshot';
+import type { PuzzleSharePayload } from '../../lib/snapshot';
+import { PuzzleBanner } from './PuzzleBanner';
+import { SharePuzzleModal } from './SharePuzzleModal';
+
+export type PlaygroundViewProps = {
+  initialCommand?: string;
+};
 
 type PresetOption = {
   id: PresetName;
@@ -91,7 +104,7 @@ function extractInteractiveRebaseBase(rawCommand: string): string | null {
   return match?.[1] ?? null;
 }
 
-export function PlaygroundView() {
+export function PlaygroundView({ initialCommand }: PlaygroundViewProps = {}) {
   const [preset, setPreset] = useState<PresetName>('clean');
   const [repoState, setRepoState] = useState<GitRepoState>(() => createInitialRepo('clean'));
   const [outputLines, setOutputLines] = useState<TerminalOutputLine[]>([]);
@@ -99,9 +112,13 @@ export function PlaygroundView() {
   const [selectedCommitId, setSelectedCommitId] = useState<string | null>(null);
   const [isRebaseOpen, setIsRebaseOpen] = useState(false);
   const [rebaseBaseRef, setRebaseBaseRef] = useState('main');
+  const [showXRay, setShowXRay] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [activePuzzle, setActivePuzzle] = useState<PuzzleSharePayload | null>(null);
 
   const nextLineId = useRef(1);
   const pushCounter = useRef(0);
+  const didHydrate = useRef(false);
 
   const activePreset = PRESET_OPTIONS.find((opt) => opt.id === preset) ?? PRESET_OPTIONS[0]!;
 
@@ -121,8 +138,86 @@ export function PlaygroundView() {
     setSelectedCommitId(null);
     setIsRebaseOpen(false);
     setRebaseBaseRef('main');
+    setActivePuzzle(null);
     pushCounter.current = 0;
   }, []);
+
+  const loadPuzzle = useCallback(
+    (puzzle: PuzzleSharePayload) => {
+      const { state, warnings } = reconstructRepoFromPayload(puzzle);
+      setPreset(puzzle.preset);
+      setRepoState(state);
+      setActivePuzzle(puzzle);
+      setSelectedCommitId(null);
+      setIsRebaseOpen(false);
+      setRebaseBaseRef('main');
+      setIsShareOpen(false);
+      setLastEvent({ type: 'info', summary: `Loaded puzzle: ${puzzle.title}` });
+      const lines: Array<Omit<TerminalOutputLine, 'id'>> = [
+        { type: 'info', text: `Loaded team puzzle "${puzzle.title}". ${puzzle.objective}` },
+      ];
+      for (const warning of warnings) {
+        lines.push({ type: 'error', text: warning });
+      }
+      setOutputLines(lines.map((entry) => ({ ...entry, id: nextLineId.current++ })));
+    },
+    [],
+  );
+
+  const handleExitPuzzle = useCallback(() => {
+    setActivePuzzle(null);
+    if (window.location.search.includes('snapshot=')) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, []);
+
+  // Hydrate ?snapshot= or ?cmd= / initialCommand once on mount.
+  useEffect(() => {
+    if (didHydrate.current) return;
+    didHydrate.current = true;
+
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    const shared = parseShareParam(search);
+    if (shared) {
+      if (!shared.ok) {
+        setLastEvent({ type: 'error', summary: 'Invalid shareable snapshot link' });
+        appendLines([{ type: 'error', text: `Snapshot load failed: ${shared.error}` }]);
+        return;
+      }
+      if (shared.payload.mode === 'puzzle') {
+        loadPuzzle(shared.payload);
+        return;
+      }
+      const { state, warnings } = reconstructRepoFromPayload(shared.payload);
+      setPreset(shared.payload.preset);
+      setRepoState(state);
+      setLastEvent({ type: 'info', summary: `Loaded shared ${shared.payload.preset} snapshot` });
+      const lines: Array<Omit<TerminalOutputLine, 'id'>> = [
+        { type: 'info', text: `Restored shared snapshot (${shared.payload.preset}).` },
+        ...warnings.map((text) => ({ type: 'error' as const, text })),
+      ];
+      appendLines(lines);
+      return;
+    }
+
+    const params = new URLSearchParams(search);
+    const cmd = initialCommand?.trim() || params.get('cmd')?.trim() || '';
+    if (cmd) {
+      const base = createInitialRepo('clean');
+      const result = executeGitCommand(base, cmd);
+      setRepoState(result.state);
+      setLastEvent(result.event);
+      const lines: Array<Omit<TerminalOutputLine, 'id'>> = [{ type: 'command', text: cmd }];
+      if (result.error) {
+        lines.push({ type: 'error', text: result.error });
+      } else {
+        for (const line of result.output) {
+          lines.push({ type: 'output', text: line });
+        }
+      }
+      appendLines(lines);
+    }
+  }, [appendLines, initialCommand, loadPuzzle]);
 
   const handleCommand = useCallback(
     (rawCommand: string) => {
@@ -254,6 +349,22 @@ export function PlaygroundView() {
               Simulate Teammate Push
             </Button>
 
+            <Button
+              variant={showXRay ? 'primary' : 'secondary'}
+              size="sm"
+              tone={showXRay ? 'plum' : undefined}
+              aria-pressed={showXRay}
+              onClick={() => setShowXRay((prev) => !prev)}
+            >
+              <ScanSearch className="h-3.5 w-3.5" aria-hidden="true" />
+              X-Ray Internals
+            </Button>
+
+            <Button variant="secondary" size="sm" onClick={() => setIsShareOpen(true)}>
+              <Share2 className="h-3.5 w-3.5 text-git-main" aria-hidden="true" />
+              Share / Puzzle
+            </Button>
+
             <Button variant="ghost" size="sm" onClick={() => resetToPreset(preset)}>
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Reset Repo
@@ -267,12 +378,29 @@ export function PlaygroundView() {
         </p>
       </Card>
 
+      {activePuzzle ? (
+        <PuzzleBanner
+          puzzle={activePuzzle}
+          solved={evaluatePuzzleGoal(repoState, activePuzzle.goal)}
+          onReset={() => loadPuzzle(activePuzzle)}
+          onExit={handleExitPuzzle}
+        />
+      ) : null}
+
       <CommitGraph
         state={repoState}
         title={`Playground — ${activePreset.label}`}
         selectedCommitId={selectedCommitId}
         onSelectCommit={setSelectedCommitId}
       />
+
+      {showXRay ? (
+        <GitXRayPanel
+          state={repoState}
+          selectedCommitId={selectedCommitId}
+          onSelectCommit={setSelectedCommitId}
+        />
+      ) : null}
 
       <FourZonesBoard state={repoState} />
 
@@ -296,6 +424,14 @@ export function PlaygroundView() {
         baseRef={rebaseBaseRef}
         onApply={handleApplyInteractiveRebase}
         onClose={() => setIsRebaseOpen(false)}
+      />
+
+      <SharePuzzleModal
+        isOpen={isShareOpen}
+        preset={preset}
+        commandHistory={repoState.commandHistory}
+        onClose={() => setIsShareOpen(false)}
+        onLoadPuzzle={loadPuzzle}
       />
     </div>
   );
