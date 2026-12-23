@@ -6,8 +6,10 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  FolderGit2,
   Lightbulb,
   RotateCcw,
+  ScanSearch,
   Target,
 } from 'lucide-react';
 import {
@@ -18,6 +20,7 @@ import {
   CommitGraph,
   FourZonesBoard,
   GitTerminal,
+  GitXRayPanel,
   InteractiveRebaseModal,
   cx,
 } from '../../components';
@@ -37,6 +40,7 @@ export type LearnViewProps = {
   completedLessonIds: string[];
   onCompleteLesson: (id: string) => void;
   initialLessonSlug?: string;
+  onOpenMonorepo?: () => void;
 };
 
 const DIFFICULTY_TONE: Record<LessonDifficulty, Tone> = {
@@ -65,6 +69,7 @@ export function LearnView({
   completedLessonIds,
   onCompleteLesson,
   initialLessonSlug,
+  onOpenMonorepo,
 }: LearnViewProps) {
   const initialLesson = useMemo(
     () => (initialLessonSlug ? getLessonBySlug(initialLessonSlug) : undefined) ?? LESSONS[0]!,
@@ -90,6 +95,7 @@ export function LearnView({
     initialLesson.interactiveRebaseBase ?? 'main',
   );
   const [solvedInSession, setSolvedInSession] = useState<boolean>(false);
+  const [showXRay, setShowXRay] = useState<boolean>(false);
 
   const nextLineId = useRef(1);
   const reportedCompleted = useRef<Set<string>>(new Set());
@@ -328,6 +334,22 @@ export function LearnView({
               );
             })}
           </nav>
+
+          {onOpenMonorepo ? (
+            <div className="mt-2 border-t border-line px-1 pt-2">
+              <button
+                type="button"
+                onClick={onOpenMonorepo}
+                className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-line bg-stone/50 px-2.5 py-2 text-left text-xs font-medium text-ink transition-colors hover:border-git-ochre/40 hover:bg-git-ochre-soft/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-git-ochre/40"
+              >
+                <span className="flex items-center gap-2">
+                  <FolderGit2 className="h-3.5 w-3.5 shrink-0 text-git-ochre" aria-hidden="true" />
+                  Monorepo Scaling Track
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
+              </button>
+            </div>
+          ) : null}
         </Card>
       </aside>
 
@@ -462,13 +484,34 @@ export function LearnView({
           </div>
         </Card>
 
-        {/* Live DAG + Four Zones + Terminal */}
+        {/* Live DAG + X-Ray toggle + Four Zones + Terminal */}
+        <div className="flex items-center justify-end">
+          <Button
+            variant={showXRay ? 'primary' : 'secondary'}
+            size="sm"
+            tone={showXRay ? 'plum' : undefined}
+            aria-pressed={showXRay}
+            onClick={() => setShowXRay((prev) => !prev)}
+          >
+            <ScanSearch className="h-3.5 w-3.5" aria-hidden="true" />
+            X-Ray Internals
+          </Button>
+        </div>
+
         <CommitGraph
           state={repoState}
           title="Live Commit DAG"
           selectedCommitId={selectedCommitId}
           onSelectCommit={setSelectedCommitId}
         />
+
+        {showXRay ? (
+          <GitXRayPanel
+            state={repoState}
+            selectedCommitId={selectedCommitId}
+            onSelectCommit={setSelectedCommitId}
+          />
+        ) : null}
 
         <FourZonesBoard state={repoState} />
 

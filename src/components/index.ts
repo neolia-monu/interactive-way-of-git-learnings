@@ -15,3 +15,6 @@ export type { GitTerminalProps, TerminalOutputLine } from './terminal/GitTermina
 
 export { InteractiveRebaseModal } from './terminal/InteractiveRebaseModal';
 export type { InteractiveRebaseModalProps } from './terminal/InteractiveRebaseModal';
+
+export { GitXRayPanel } from './xray';
+export type { GitXRayPanelProps, GitXRayTab } from './xray';

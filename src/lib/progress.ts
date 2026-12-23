@@ -1,5 +1,7 @@
 export const COMPLETED_LESSONS_KEY = 'gitatlas.completedLessons';
 export const COMPLETED_STORIES_KEY = 'gitatlas.completedStories';
+export const COMPLETED_DRILLS_KEY = 'gitatlas.completedDrills';
+export const COMPLETED_MONOREPO_KEY = 'gitatlas.completedMonorepo';
 
 export function loadStringList(key: string): string[] {
   try {
