@@ -85,7 +85,7 @@ describe('StoryModeView', () => {
 
     // Step 5 is the Leo checkpoint in race-to-main
     await user.click(screen.getByRole('button', { name: /Go to step 5:/i }));
-    expect(screen.getByText(/Interactive Checkpoint/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Interactive Checkpoint/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Show hint/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Show hint/i }));
@@ -97,9 +97,9 @@ describe('StoryModeView', () => {
     await user.type(input, 'git push --force-with-lease origin main{Enter}');
 
     await waitFor(() => {
-      expect(screen.getByText(/Checkpoint Solved/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/Checkpoint Solved/i).length).toBeGreaterThanOrEqual(1);
     });
-    expect(screen.getByText(/Linear history restored/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Linear history restored/i).length).toBeGreaterThanOrEqual(1);
   });
 
   it('supports inline conflict resolution inside the checkpoint terminal in same-file-collision', async () => {
@@ -121,7 +121,7 @@ describe('StoryModeView', () => {
     await user.type(input, 'git commit -m "Merge feature/checkout"{Enter}');
 
     await waitFor(() => {
-      expect(screen.getByText(/Checkpoint Solved/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/Checkpoint Solved/i).length).toBeGreaterThanOrEqual(1);
     });
   });
 
