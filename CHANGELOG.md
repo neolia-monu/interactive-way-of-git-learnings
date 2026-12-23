@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-23
+
+### Added
+- **Issue #7** — Full GitAtlas application shell and History API URL routing across all 5 views (`/` Overview, `/learn` Guided Labs, `/story` Story Mode, `/strategies` Branching Strategies, `/playground` Open Playground) with keyboard-accessible navigation, skip link, and `popstate` support.
+- **Issue #7** — Editorial `OverviewPage` dashboard with live interactive `CommitGraph` preview, 4-Zone flow strip, 4 curriculum track cards deep-linking into `/learn`, and feature showcase cards.
+- **Issue #7** — Safe `localStorage` persistence (`src/lib/progress.ts`) for completed labs and stories with graceful handling of restricted or corrupted storage.
+- **Issue #7** — Complete test suite at 282 passing tests across 17 files, verified across desktop and 390px mobile viewports.
+
+### Fixed
+- **Issue #7** — `CommitGraph` bottom-lane ref/HEAD/tag pill placement prevents overlap with lane above; updated hero preview to clean 4-commit `feat/ui` graph and responsive 2x2 mobile 4-zone strip without dangling arrows.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added
