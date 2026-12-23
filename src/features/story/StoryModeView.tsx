@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Badge, Button, Callout, Card, CommitGraph, GitTerminal, cx } from '../../components';
 import type { TerminalOutputLine, Tone } from '../../components';
+import { InlineCodeText } from '../../components/ui/InlineCodeText';
 import { executeGitCommand, resolveConflict } from '../../engine';
 import type { GitRepoState, VisualEvent } from '../../engine';
 import { DEVELOPER_PALETTE, STORIES, getStoryBySlug } from '../../data/stories';
@@ -38,6 +39,19 @@ const DEV_TONES: Record<DeveloperId | 'remote', Tone> = {
   leo: 'ochre',
   priya: 'plum',
   remote: 'main',
+};
+
+const DEV_COLOR_VARS: Record<DeveloperId | 'remote', string> = {
+  maya: 'var(--color-git-cobalt)',
+  leo: 'var(--color-git-ochre)',
+  priya: 'var(--color-git-plum)',
+  remote: 'var(--color-git-main)',
+};
+
+const DEV_RING_CLASSES: Record<DeveloperId, string> = {
+  maya: 'ring-git-cobalt/40',
+  leo: 'ring-git-ochre/40',
+  priya: 'ring-git-plum/40',
 };
 
 const CI_META: Record<CiStatus, { label: string; tone: Tone }> = {
@@ -121,15 +135,14 @@ function DeveloperCard({
       padding="none"
       className={cx(
         'flex min-w-0 flex-col overflow-hidden transition-all',
-        isActive ? 'ring-2 ring-offset-2 ring-offset-canvas' : 'opacity-95',
+        isActive ? cx('ring-2 ring-offset-2 ring-offset-canvas', DEV_RING_CLASSES[dev.id]) : 'opacity-95',
       )}
     >
       <div
         data-testid={`dev-card-${dev.id}`}
-        className="flex flex-1 flex-col"
+        className="flex min-w-0 flex-1 flex-col"
         style={{
-          borderTop: `4px solid ${dev.color}`,
-          boxShadow: isActive ? `inset 0 0 0 1px ${dev.color}33` : undefined,
+          borderTop: `4px solid ${DEV_COLOR_VARS[dev.id]}`,
         }}
       >
         <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line/80 px-3.5 py-2.5">
@@ -137,7 +150,7 @@ function DeveloperCard({
             <div className="flex items-center gap-2">
               <span
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: dev.color }}
+                style={{ backgroundColor: DEV_COLOR_VARS[dev.id] }}
                 aria-hidden="true"
               />
               <h3 className="text-sm font-semibold text-ink">{dev.name}</h3>
@@ -152,20 +165,20 @@ function DeveloperCard({
           <Badge tone={DEV_TONES[dev.id]}>{branchLabel}</Badge>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-line/60 bg-stone/40 px-3.5 py-1.5 text-[11px]">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5 border-b border-line/60 bg-stone/40 px-3.5 py-1.5 text-[11px]">
           <span className="font-medium text-slate">{dev.statusLabel}</span>
           {displayedCmd ? (
-            <code className="ml-auto max-w-full truncate rounded border border-line bg-surface px-1.5 py-0.5 text-[10px] text-ink">
+            <code className="ml-auto min-w-0 max-w-full truncate rounded border border-line bg-surface px-1.5 py-0.5 text-[10px] text-ink">
               $ {displayedCmd}
             </code>
           ) : null}
         </div>
 
-        <div className="flex-1 p-2.5">
+        <div className="min-w-0 flex-1 overflow-x-auto p-3 [scrollbar-width:thin]">
           <CommitGraph state={liveState} compact />
         </div>
 
-        <div className="border-t border-line/70 bg-stone/30 px-3.5 py-2 text-[11px]">
+        <div className="min-w-0 border-t border-line/70 bg-stone/30 px-3.5 py-2 text-[11px]">
           <div className="flex flex-wrap items-center gap-1.5">
             {files.conflicted > 0 ? <Badge tone="danger">{files.conflicted} conflicted</Badge> : null}
             {files.staged > 0 ? <Badge tone="main">{files.staged} staged</Badge> : null}
@@ -174,7 +187,7 @@ function DeveloperCard({
             {files.dirtyNames.length === 0 ? (
               <span className="text-muted">Working tree clean ({files.clean} tracked)</span>
             ) : (
-              <span className="truncate font-mono text-[10px] text-slate">{files.dirtyNames.join(', ')}</span>
+              <span className="min-w-0 break-words font-mono text-[10px] text-slate">{files.dirtyNames.join(', ')}</span>
             )}
           </div>
         </div>
@@ -199,7 +212,11 @@ function RemoteCiCard({ step, isActive }: RemoteCiCardProps) {
         isActive ? 'ring-2 ring-git-main/40 ring-offset-2 ring-offset-canvas' : undefined,
       )}
     >
-      <div data-testid="remote-ci-card" className="flex flex-1 flex-col" style={{ borderTop: '4px solid #2D6A4F' }}>
+      <div
+        data-testid="remote-ci-card"
+        className="flex min-w-0 flex-1 flex-col"
+        style={{ borderTop: '4px solid var(--color-git-main)' }}
+      >
         <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line/80 px-3.5 py-2.5">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -224,7 +241,7 @@ function RemoteCiCard({ step, isActive }: RemoteCiCardProps) {
           {step.ciNote}
         </div>
 
-        <div className="flex-1 p-2.5">
+        <div className="min-w-0 flex-1 overflow-x-auto p-3 [scrollbar-width:thin]">
           <CommitGraph state={step.remoteState} compact />
         </div>
       </div>
@@ -370,7 +387,7 @@ export function StoryModeView({ completedStoryIds, onCompleteStory, initialStory
     }
     if (checkpoint && checkpoint.checkSolved(result.state)) {
       setSolvedStepIds((prev) => ({ ...prev, [step.id]: true }));
-      lines.push({ type: 'info', text: `✓ ${checkpoint.successMessage}` });
+      lines.push({ type: 'info', text: `✓ ${checkpoint.successMessage.replace(/`/g, '')}` });
     }
     appendLines(lines);
   };
@@ -393,6 +410,18 @@ export function StoryModeView({ completedStoryIds, onCompleteStory, initialStory
 
   return (
     <div className="space-y-5">
+      {/* Page heading */}
+      <header className="space-y-1">
+        <p className="text-[11px] font-semibold tracking-[0.08em] uppercase text-muted">
+          Multi-Developer Scenarios
+        </p>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Story Mode</h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-slate">
+          Step through realistic team collaboration workflows — race conditions, conflicts, merge
+          queues, and release trains — with live checkpoints.
+        </p>
+      </header>
+
       {/* Chapter selector bar */}
       <div
         className="flex flex-wrap items-stretch gap-2.5"
@@ -412,7 +441,7 @@ export function StoryModeView({ completedStoryIds, onCompleteStory, initialStory
                 'flex min-w-[200px] flex-1 cursor-pointer flex-col justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors',
                 'focus:outline-none focus-visible:ring-2 focus-visible:ring-git-cobalt/40',
                 selected
-                  ? 'border-ink bg-surface shadow-[0_1px_3px_rgba(24,24,27,0.08)]'
+                  ? 'border-ink bg-surface shadow-sm'
                   : 'border-line bg-stone/40 hover:border-slate/40 hover:bg-surface',
               )}
             >
@@ -433,7 +462,7 @@ export function StoryModeView({ completedStoryIds, onCompleteStory, initialStory
                     <span
                       key={d.id}
                       className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: d.color }}
+                      style={{ backgroundColor: DEV_COLOR_VARS[d.id] }}
                       title={d.name}
                     />
                   ))}
@@ -569,7 +598,9 @@ export function StoryModeView({ completedStoryIds, onCompleteStory, initialStory
           ) : null}
           <h3 className="text-base font-semibold text-ink">{step.title}</h3>
         </div>
-        <p className="text-sm leading-relaxed text-slate">{step.narration}</p>
+        <p className="text-sm leading-relaxed text-slate">
+          <InlineCodeText text={step.narration} />
+        </p>
         <Callout
           title="What to Watch Out For"
           tone={step.ciStatus === 'failing' || step.ciStatus === 'conflict' ? 'danger' : 'ochre'}
@@ -581,7 +612,7 @@ export function StoryModeView({ completedStoryIds, onCompleteStory, initialStory
             )
           }
         >
-          {step.whatToWatch}
+          <InlineCodeText text={step.whatToWatch} />
         </Callout>
       </Card>
 
@@ -652,7 +683,9 @@ export function StoryModeView({ completedStoryIds, onCompleteStory, initialStory
                 </h3>
                 {isCheckpointSolved ? <Badge tone="main">Solved</Badge> : null}
               </div>
-              <p className="mt-1 text-sm text-slate">{checkpoint.prompt}</p>
+              <p className="mt-1 text-sm text-slate">
+                <InlineCodeText text={checkpoint.prompt} />
+              </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <Button size="sm" variant="secondary" onClick={() => setShowHint((prev) => !prev)}>
@@ -668,7 +701,7 @@ export function StoryModeView({ completedStoryIds, onCompleteStory, initialStory
 
           {showHint ? (
             <Callout title="Hint" tone="cobalt">
-              {checkpoint.hint}
+              <InlineCodeText text={checkpoint.hint} />
             </Callout>
           ) : null}
 
@@ -678,7 +711,7 @@ export function StoryModeView({ completedStoryIds, onCompleteStory, initialStory
               tone="main"
               icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
             >
-              {checkpoint.successMessage}
+              <InlineCodeText text={checkpoint.successMessage} />
             </Callout>
           ) : null}
 

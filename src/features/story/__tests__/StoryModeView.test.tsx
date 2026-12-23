@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { STORIES } from '../../../data/stories';
 import { StoryModeView } from '../index';
 
 describe('StoryModeView', () => {
@@ -140,5 +141,87 @@ describe('StoryModeView', () => {
     await waitFor(() => {
       expect(onCompleteStory).toHaveBeenCalledWith('race-to-main');
     });
+  });
+
+  it('renders a semantic level-1 heading at the top of Story Mode and avoids hardcoded hex border color', () => {
+    render(
+      <StoryModeView
+        completedStoryIds={[]}
+        onCompleteStory={vi.fn()}
+        initialStorySlug="race-to-main"
+      />,
+    );
+
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(h1).toHaveTextContent(/Story Mode/i);
+
+    const remoteCard = screen.getByTestId('remote-ci-card');
+    expect(remoteCard.getAttribute('style') ?? '').not.toMatch(/#2D6A4F/i);
+  });
+
+  it('formats inline code spans across narration, whatToWatch, and checkpoint prose', async () => {
+    const user = userEvent.setup();
+    const story = STORIES.find((s) => s.slug === 'race-to-main')!;
+    const checkpointStep = story.steps.find((s) => Boolean(s.checkpoint))!;
+    const checkpoint = checkpointStep.checkpoint!;
+    const cpStepIndex = story.steps.indexOf(checkpointStep) + 1;
+
+    const origNarration = checkpointStep.narration;
+    const origWhatToWatch = checkpointStep.whatToWatch;
+    const origPrompt = checkpoint.prompt;
+    const origHint = checkpoint.hint;
+    const origSuccess = checkpoint.successMessage;
+
+    checkpointStep.narration = 'Run `git fetch origin` before rebasing.';
+    checkpointStep.whatToWatch = 'Watch `origin/main` advance.';
+    checkpoint.prompt = 'Rebase with `git rebase origin/main`.';
+    checkpoint.hint = 'Use `git push --force-with-lease origin main`.';
+    checkpoint.successMessage = 'Synced `main` safely!';
+
+    try {
+      render(
+        <StoryModeView
+          completedStoryIds={[]}
+          onCompleteStory={vi.fn()}
+          initialStorySlug="race-to-main"
+        />,
+      );
+
+      await user.click(screen.getByRole('button', { name: new RegExp(`Go to step ${cpStepIndex}:`, 'i') }));
+
+      const narrationEl = screen.getByText(/before rebasing\./i).closest('p') as HTMLElement;
+      expect(narrationEl.querySelector('code')).toHaveTextContent('git fetch origin');
+      expect(narrationEl.textContent).not.toContain('`');
+
+      const watchEl = screen.getByText(/advance\./i);
+      expect(watchEl.querySelector('code')).toHaveTextContent('origin/main');
+      expect(watchEl.textContent).not.toContain('`');
+
+      const promptEl = screen.getByText(/Rebase with/i).closest('p') as HTMLElement;
+      expect(promptEl.querySelector('code')).toHaveTextContent('git rebase origin/main');
+      expect(promptEl.textContent).not.toContain('`');
+
+      await user.click(screen.getByRole('button', { name: /Show hint/i }));
+      const hintEl = screen.getByText(/Use/i).closest('div') as HTMLElement;
+      expect(hintEl.querySelector('code')).toHaveTextContent('git push --force-with-lease origin main');
+      expect(hintEl.textContent).not.toContain('`');
+
+      const input = screen.getByRole('textbox', { name: /Git command input/i });
+      await user.type(input, 'git fetch origin{Enter}');
+      await user.type(input, 'git rebase origin/main{Enter}');
+      await user.type(input, 'git push --force-with-lease origin main{Enter}');
+
+      await waitFor(() => {
+        const solvedEl = screen.getByText((_, el) => el?.tagName === 'DIV' && el.textContent === 'Synced main safely!');
+        expect(solvedEl.querySelector('code')).toHaveTextContent('main');
+        expect(solvedEl.textContent).not.toContain('`');
+      });
+    } finally {
+      checkpointStep.narration = origNarration;
+      checkpointStep.whatToWatch = origWhatToWatch;
+      checkpoint.prompt = origPrompt;
+      checkpoint.hint = origHint;
+      checkpoint.successMessage = origSuccess;
+    }
   });
 });
