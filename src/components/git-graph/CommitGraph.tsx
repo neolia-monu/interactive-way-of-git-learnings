@@ -113,17 +113,26 @@ export function CommitGraph({
     [activeSelectedId, layout.nodes],
   );
 
+  const maxLane = layout.nodes.reduce((max, n) => Math.max(max, n.lane), 0);
   // Give generous breathing room above/below nodes for stacked pills and badges.
   const maxTopPills = layout.nodes.reduce(
-    (max, n) => Math.max(max, (n.isHead ? 1 : 0) + n.refs.length + n.tags.length),
+    (max, n) => {
+      const placeBelow = n.lane > 0 && n.lane === maxLane;
+      return placeBelow ? max : Math.max(max, (n.isHead ? 1 : 0) + n.refs.length + n.tags.length);
+    },
     0,
   );
-  const maxBottomPills = layout.nodes.reduce(
-    (max, n) => Math.max(max, (n.bisectStatus ? 1 : 0) + (n.isRemoteOnly ? 1 : 0) + (n.isOrphaned ? 1 : 0)),
+  const maxBottomStack = layout.nodes.reduce(
+    (max, n) => {
+      const placeBelow = n.lane > 0 && n.lane === maxLane;
+      const refCount = placeBelow ? (n.isHead ? 1 : 0) + n.refs.length + n.tags.length : 0;
+      const statusCount = (n.bisectStatus ? 1 : 0) + (n.isRemoteOnly ? 1 : 0) + (n.isOrphaned ? 1 : 0);
+      return Math.max(max, refCount * 18 + statusCount * 16);
+    },
     0,
   );
-  const padTop = Math.max(compact ? 40 : 52, maxTopPills * 18 + 8);
-  const padBottom = Math.max(compact ? 24 : 32, maxBottomPills * 16 + 16);
+  const padTop = Math.max(compact ? 40 : 52, maxTopPills * 18 + 10);
+  const padBottom = Math.max(compact ? 24 : 32, maxBottomStack + 22);
   const padX = 28;
   const svgWidth = layout.width + padX * 2;
   const svgHeight = layout.height + padTop + padBottom;
@@ -254,6 +263,7 @@ export function CommitGraph({
                   });
                 }
 
+                const placeRefPillsBelow = node.lane > 0 && node.lane === maxLane;
                 const nodeOpacity = node.isOrphaned ? 0.62 : 1;
                 const ariaParts = [shortId, node.commit.message];
                 if (node.isHead) ariaParts.push('HEAD');
@@ -326,10 +336,12 @@ export function CommitGraph({
                       opacity={node.isOrphaned ? 0.7 : 1}
                     />
 
-                    {/* Stacked branch / tag / HEAD pills above node */}
+                    {/* Stacked branch / tag / HEAD pills (below hash on bottom lane to avoid colliding with lane above) */}
                     {topPills.map((pill, idx) => {
                       const w = estimatePillWidth(pill.label, 6, 12);
-                      const yOffset = -(nodeRadius + 22 + idx * 18);
+                      const yOffset = placeRefPillsBelow
+                        ? nodeRadius + 30 + idx * 18
+                        : -(nodeRadius + 22 + idx * 18);
                       return (
                         <g key={pill.key} transform={`translate(0, ${yOffset})`}>
                           <rect
@@ -371,7 +383,8 @@ export function CommitGraph({
                     {/* Status badges below short hash */}
                     {statusPills.map((pill, idx) => {
                       const w = estimatePillWidth(pill.label, 5.8, 12);
-                      const yOffset = nodeRadius + 28 + idx * 16;
+                      const refOffset = placeRefPillsBelow ? topPills.length * 18 : 0;
+                      const yOffset = nodeRadius + 28 + refOffset + idx * 16;
                       return (
                         <g key={pill.key} transform={`translate(0, ${yOffset})`}>
                           <rect

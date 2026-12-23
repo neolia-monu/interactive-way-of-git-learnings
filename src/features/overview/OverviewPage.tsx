@@ -12,7 +12,7 @@ import type { Tone } from '../../components';
 import { LESSONS, LESSON_TRACKS } from '../../data/lessons';
 import { STORIES } from '../../data/stories';
 import { STRATEGY_LIST } from '../../data/strategies';
-import { createInitialRepo } from '../../engine';
+import { createInitialRepo, executeGitCommand } from '../../engine';
 
 export type OverviewPageProps = {
   completedLessonIds: string[];
@@ -41,12 +41,27 @@ const ZONES = [
   { label: 'Remote origin', hint: 'git push', tone: 'plum' as Tone },
 ];
 
+function buildPreviewRepo() {
+  let state = createInitialRepo('clean');
+  const steps = [
+    'git switch -c feat/ui',
+    'edit src/ui.ts "export const card = \'minimal\';\\n"',
+    'git add src/ui.ts',
+    'git commit -m "Add minimal card component"',
+  ];
+  for (const cmd of steps) {
+    const result = executeGitCommand(state, cmd);
+    if (!result.error) state = result.state;
+  }
+  return state;
+}
+
 export function OverviewPage({
   completedLessonIds,
   completedStoryIds,
   onNavigate,
 }: OverviewPageProps) {
-  const previewRepo = useMemo(() => createInitialRepo('stacked-prs'), []);
+  const previewRepo = useMemo(() => buildPreviewRepo(), []);
   const [selectedCommitId, setSelectedCommitId] = useState<string | null>(null);
 
   const completedLessonSet = useMemo(
@@ -133,16 +148,19 @@ export function OverviewPage({
             <p className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-muted">
               The 4-Zone Mental Model
             </p>
-            <ol className="flex flex-wrap items-center gap-2" aria-label="Four Git zones">
+            <ol
+              className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center"
+              aria-label="Four Git zones"
+            >
               {ZONES.map((zone, idx) => (
                 <li key={zone.label} className="flex items-center gap-2">
-                  <div className="rounded-lg border border-line bg-surface px-2.5 py-1.5">
+                  <div className="w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 sm:w-auto">
                     <div className="text-xs font-medium text-ink">{zone.label}</div>
                     <div className="font-mono text-[10px] text-muted">{zone.hint}</div>
                   </div>
                   {idx < ZONES.length - 1 ? (
                     <ArrowRight
-                      className="h-3.5 w-3.5 shrink-0 text-muted"
+                      className="hidden h-3.5 w-3.5 shrink-0 text-muted sm:block"
                       aria-hidden="true"
                     />
                   ) : null}
@@ -154,9 +172,9 @@ export function OverviewPage({
 
         {/* Live DAG Preview */}
         <Card className="overflow-hidden border-line bg-surface p-0 shadow-xs">
-          <div className="flex items-center justify-between border-b border-line bg-stone/60 px-4 py-2.5">
+          <div className="flex items-center justify-between gap-2 border-b border-line bg-stone/60 px-4 py-2.5">
             <span className="font-mono text-xs font-medium text-slate">
-              stacked-prs preview
+              feat/ui preview
             </span>
             <span className="text-[11px] text-muted">
               Click any commit to inspect
@@ -165,7 +183,7 @@ export function OverviewPage({
           <div className="p-3">
             <CommitGraph
               state={previewRepo}
-              title="Interactive Stacked PR Graph"
+              title="Interactive Commit Graph"
               selectedCommitId={selectedCommitId}
               onSelectCommit={setSelectedCommitId}
               compact

@@ -26,7 +26,7 @@ describe('App integration', () => {
     expect(screen.getByRole('link', { name: /Explore Story Mode/i })).toBeInTheDocument();
 
     // Live SVG Commit DAG preview on Overview
-    expect(screen.getByRole('img', { name: /Interactive Stacked PR Graph/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Interactive Commit Graph/i })).toBeInTheDocument();
 
     // 4 curriculum track cards
     expect(screen.getByRole('link', { name: /Foundations/i })).toHaveTextContent(/3 labs/i);
