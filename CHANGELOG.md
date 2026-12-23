@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-23
+
+### Added
+- **Issue #15 (PR #23)** — Calm warm-graphite Engineer Dark Mode with `@custom-variant dark`, OS `prefers-color-scheme` detection, zero-flash inline `<head>` bootstrap script, persistent `localStorage` `ThemeToggle`, and CSS-token-aware SVGs across `CommitGraph`, `SwimlaneDiagram`, `StrategiesView`, and `GitTerminal`.
+- **Issue #16 (PR #22)** — `InlineCodeText` component rendering backtick-delimited inline command chips across `LearnView` and `StoryModeView`, semantic `<h1>` heading on Story Mode, and dark-safe Story card polish.
+- Created `v1.2.0` backlog issues (`#17`–`#21`).
+
+### Verified
+- 304/304 passing tests across 20 files; Dual-Theme Browser Visual QA passed across all 5 desktop routes and 390px mobile (`whiteBgs: 0`, `backticksInMain: 0`, zero console errors or overflow).
+
 ## [1.0.0] - 2026-12-23
 
 ### Added
