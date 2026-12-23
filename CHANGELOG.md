@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
+### Added
+- **Issue #3** — Minimal editorial learning UI system (`src/components/ui/Primitives.tsx`), animated SVG Commit DAG (`CommitGraph`), 4-Zone mental model board (`FourZonesBoard`), interactive Git terminal (`GitTerminal` with Console/Reflog/Worktrees/Stash tabs and inline conflict resolution), and `InteractiveRebaseModal`.
+- **Issue #4** — 17 guided interactive Git labs across Foundations (3), Day-to-Day Engineering (4), Advanced Git Mastery (5), and Big Tech & Google-Scale Workflows (5), plus `LearnView` and self-contained Open `PlaygroundView`.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added
