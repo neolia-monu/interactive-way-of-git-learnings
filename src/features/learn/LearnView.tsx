@@ -22,6 +22,7 @@ import {
   cx,
 } from '../../components';
 import type { TerminalOutputLine, Tone } from '../../components';
+import { InlineCodeText } from '../../components/ui/InlineCodeText';
 import {
   applyInteractiveRebase,
   createInitialRepo,
@@ -351,7 +352,7 @@ export function LearnView({
                 {activeLesson.title}
               </h1>
               <p className="max-w-3xl text-sm leading-relaxed text-slate">
-                {activeLesson.summary}
+                <InlineCodeText text={activeLesson.summary} />
               </p>
             </div>
 
@@ -388,7 +389,9 @@ export function LearnView({
           {solvedInSession ? (
             <Callout tone="main" title="Lab Complete">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm leading-relaxed">{activeLesson.successMessage}</p>
+                <p className="text-sm leading-relaxed">
+                  <InlineCodeText text={activeLesson.successMessage} />
+                </p>
                 {nextLesson ? (
                   <Button
                     variant="primary"
@@ -406,12 +409,16 @@ export function LearnView({
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <Callout tone="cobalt" title="Mental Model">
-              <p className="text-sm leading-relaxed">{activeLesson.mentalModel}</p>
+              <p className="text-sm leading-relaxed">
+                <InlineCodeText text={activeLesson.mentalModel} />
+              </p>
             </Callout>
             <Callout tone="ochre" title="How Big Tech Does It">
               <div className="flex items-start gap-2">
                 <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-git-ochre" aria-hidden="true" />
-                <p className="text-sm leading-relaxed">{activeLesson.bigTechNote}</p>
+                <p className="text-sm leading-relaxed">
+                  <InlineCodeText text={activeLesson.bigTechNote} />
+                </p>
               </div>
             </Callout>
           </div>
@@ -420,7 +427,7 @@ export function LearnView({
             <div className="flex items-start gap-2">
               <Target className="mt-0.5 h-4 w-4 shrink-0 text-git-main" aria-hidden="true" />
               <p className="text-sm font-medium leading-relaxed text-ink">
-                {activeLesson.objective}
+                <InlineCodeText text={activeLesson.objective} />
               </p>
             </div>
           </Callout>
@@ -443,7 +450,7 @@ export function LearnView({
                 {activeLesson.hints.slice(0, revealedHints).map((hint, index) => (
                   <li key={hint} className="rounded-md border border-line bg-surface px-3 py-2">
                     <span className="mr-1.5 font-semibold text-ink">Hint {index + 1}:</span>
-                    {hint}
+                    <InlineCodeText text={hint} />
                   </li>
                 ))}
               </ol>
