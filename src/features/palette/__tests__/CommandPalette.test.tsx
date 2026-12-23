@@ -34,11 +34,11 @@ describe('CommandPalette', () => {
     const input = screen.getByRole('combobox');
     expect(input).toHaveFocus();
 
-    expect(within(dialog).getByText(/commands/i)).toBeInTheDocument();
-    expect(within(dialog).getByText(/guided labs/i)).toBeInTheDocument();
-    expect(within(dialog).getByText(/stories/i)).toBeInTheDocument();
-    expect(within(dialog).getByText(/strategies/i)).toBeInTheDocument();
-    expect(within(dialog).getByText(/quick jumps/i)).toBeInTheDocument();
+    expect(within(dialog).getByRole('group', { name: 'Commands' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('group', { name: 'Guided Labs' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('group', { name: 'Stories' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('group', { name: 'Strategies' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('group', { name: 'Quick Jumps' })).toBeInTheDocument();
   });
 
   it('includes all required quick jumps including Incident Fire-Drills and Monorepo Scaling', async () => {
@@ -154,6 +154,7 @@ describe('CommandPalette', () => {
 
   it('supports Copy syntax, Jump to Lab, and Try in Playground preview actions', async () => {
     const user = userEvent.setup();
+    const copySpy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
     const onNavigate = vi.fn();
     const onClose = vi.fn();
 
@@ -166,8 +167,8 @@ describe('CommandPalette', () => {
 
     // Copy syntax
     await user.click(within(preview).getByRole('button', { name: /copy/i }));
-    expect(writeText).toHaveBeenCalledTimes(1);
-    expect(writeText.mock.calls[0]?.[0]).toContain('reflog');
+    expect(copySpy).toHaveBeenCalledTimes(1);
+    expect(copySpy.mock.calls[0]?.[0]).toContain('reflog');
 
     // Jump to Lab
     await user.click(within(preview).getByRole('button', { name: /jump to lab/i }));
@@ -188,7 +189,7 @@ describe('CommandPalette', () => {
 
   it('handles clipboard failures gracefully without throwing', async () => {
     const user = userEvent.setup();
-    writeText.mockRejectedValueOnce(new Error('Clipboard blocked'));
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('Clipboard blocked'));
 
     render(<CommandPalette isOpen onClose={vi.fn()} onNavigate={vi.fn()} />);
 
