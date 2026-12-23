@@ -26,7 +26,7 @@ describe('App integration', () => {
     expect(screen.getByRole('link', { name: /Explore Story Mode/i })).toBeInTheDocument();
 
     // Live SVG Commit DAG preview on Overview
-    expect(screen.getByRole('img', { name: /Git commit graph/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Interactive Stacked PR Graph/i })).toBeInTheDocument();
 
     // 4 curriculum track cards
     expect(screen.getByRole('link', { name: /Foundations/i })).toHaveTextContent(/3 labs/i);
@@ -103,7 +103,8 @@ describe('App integration', () => {
     render(<App />);
 
     expect(screen.getByText('2/17 labs')).toBeInTheDocument();
-    expect(screen.getByText(/Completed/i)).toBeInTheDocument();
+    const raceButton = screen.getByRole('button', { name: /The Race to main/i });
+    expect(within(raceButton).getByText(/^Completed$/i)).toBeInTheDocument();
   });
 
   it('persists newly completed lessons to localStorage and increments header progress', async () => {
