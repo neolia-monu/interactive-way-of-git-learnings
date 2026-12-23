@@ -41,10 +41,10 @@ describe('GitXRayPanel', () => {
     expect(screen.queryByText('refs/remotes/origin/main')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: /^trees$/i }));
-    expect(screen.getByText(/100644 blob/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/100644 blob/i).length).toBeGreaterThanOrEqual(1);
 
     await user.click(screen.getByRole('tab', { name: /^blobs$/i }));
-    expect(screen.getByText(/Reused ×2/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Reused ×2/i).length).toBeGreaterThanOrEqual(1);
 
     await user.click(screen.getByRole('tab', { name: /^refs$/i }));
     expect(screen.getByText('ref: refs/heads/main')).toBeInTheDocument();
@@ -126,7 +126,8 @@ describe('GitXRayPanel', () => {
 
     render(<GitXRayPanel state={state} />);
 
-    expect(screen.getByText(db.refs.headRaw)).toBeInTheDocument();
-    expect(screen.getByText(/detached/i)).toBeInTheDocument();
+    const refs = screen.getByRole('region', { name: /references and head/i });
+    expect(within(refs).getByText(db.refs.headRaw)).toBeInTheDocument();
+    expect(within(refs).getByText(/detached/i)).toBeInTheDocument();
   });
 });
