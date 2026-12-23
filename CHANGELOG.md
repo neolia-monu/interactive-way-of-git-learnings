@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
+### Added
+- **Issue #5** — 5 animated Multi-Developer Story Mode chapters (2–3 engineers with Maya/Leo/Priya + Remote/CI gate) with interactive checkpoints and split-pane `StoryModeView`.
+- **Issue #6** — Industry Branching Strategies interactive visual comparator (`Trunk-Based Development`, `GitHub Flow`, `Release Trains`, `GitFlow`) with swimlane diagrams, trade-offs matrix, and team decision guide (`StrategiesView`).
+
 ## [0.2.0] - 2026-12-23
 
 ### Added
